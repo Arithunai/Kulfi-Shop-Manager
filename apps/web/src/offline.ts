@@ -164,6 +164,7 @@ export class Local extends Dexie {
         .count()) > 0
     );
   }
+  /** Removes this account's offline data; waiting entries stay encrypted. */
   async clearSessionCache(scope: string) {
     await this.remove(scope, "assigned");
     this.deactivate(scope);

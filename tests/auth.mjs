@@ -1130,6 +1130,7 @@ try {
       "stock_ledger",
       "daily_sessions",
       "audit_logs",
+      "suppliers",
       "salary_transactions",
       "expenses",
     ])

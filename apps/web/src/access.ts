@@ -1,4 +1,5 @@
 import { db } from "./offline";
+import { isPhone, phoneRequest, type Answer } from "./phone";
 import type { Locale } from "../../../packages/shared/index";
 export type Account = {
   id: string;
@@ -22,7 +23,12 @@ type Vault = {
   cipher: ArrayBuffer;
   attempts: number;
   last: number;
+  /** Android app: whose PIN this is and when the server last knew them. */
+  owner?: string;
+  seen?: number;
 };
+// The owner may open the app without internet this long after going online.
+const ownerDays = 7 * 864e5;
 const scope = "access-v1";
 const entry = (key: string): [string, string] => [scope, key];
 const enc = new TextEncoder();
@@ -53,12 +59,47 @@ async function pinKey(
     ["encrypt", "decrypt"],
   );
 }
-export async function clearVault() {
+export async function clearVault(keepOwner = false) {
+  if (keepOwner && isPhone && (await vault())?.owner) return;
   await db.cache.delete(entry("vault"));
 }
+const vault = async () =>
+  (await db.cache.get(entry("vault")))?.value as Vault | undefined;
+/** The server just recognised the owner: their PIN keeps working. */
+export async function ownerSeen(user: Account, signedIn = false) {
+  const v = await vault();
+  if (!isPhone || !v?.owner || v.owner !== user.id) return;
+  await db.cache.put({
+    scope,
+    key: "vault",
+    value: {
+      ...v,
+      seen: Date.now(),
+      last: Date.now(),
+      ...(signedIn ? { attempts: 0 } : {}),
+    },
+  });
+}
+export async function ownerPin(user: Account) {
+  return isPhone && (await vault())?.owner === user.id;
+}
+export async function ownerLease() {
+  const v = await vault();
+  return isPhone && !!v?.owner && Date.now() - (v.seen ?? 0) < ownerDays;
+}
 export async function enroll(user: Account, pin: string) {
+  if (isPhone && user.role === "owner" && (await ownerPin(user)))
+    return ownerSeen(user, true);
   await clearVault();
   if (user.role !== "staff" || !user.until) return;
+  await seal(user, pin);
+}
+export async function setOwnerPin(user: Account, pin: string) {
+  if (!isPhone || user.role !== "owner" || !/^\d{6}$/.test(pin))
+    throw Error("invalid");
+  await seal(user, pin, { owner: user.id, seen: Date.now() });
+}
+async function seal(user: Account, pin: string, extra: Partial<Vault> = {}) {
   const key = await crypto.subtle.generateKey(
     { name: "HMAC", hash: "SHA-256" },
     false,
@@ -82,6 +123,7 @@ export async function enroll(user: Account, pin: string) {
     cipher,
     last: Date.now(),
     attempts: 0,
+    ...extra,
   };
   await db.cache.put({ scope, key: "vault", value });
 }
@@ -116,9 +158,9 @@ export async function unlock(pin: string): Promise<Account> {
     throw Error(v.attempts >= 5 ? "needOnline" : "badLogin");
   }
   if (
-    user.role !== "staff" ||
-    !user.until ||
-    !(Date.parse(user.until) > Date.now())
+    user.role === "owner"
+      ? v.owner !== user.id || !(await ownerLease())
+      : !user.until || !(Date.parse(user.until) > Date.now())
   )
     throw Error("needOnline");
   await db.transaction("rw", db.cache, async () => {
@@ -156,6 +198,20 @@ async function requestApi<T = Record<string, never>>(
   path: string,
   body: object = {},
 ): Promise<T> {
+  let answer: Answer;
+  if (isPhone) {
+    const r = await phoneRequest(path, body as Record<string, unknown>, send);
+    if ("local" in r) return r.local as T;
+    answer = r.remote;
+    // A website that is down must not lock the app out.
+    if (path === "session" && answer.status >= 500) throw Error("offline");
+  } else answer = await send(path, body);
+  if (answer.status !== 200)
+    throw Error((answer.body.error as string) || "service");
+  return answer.body as T;
+}
+/** One request to the server; "offline" when it cannot be reached. */
+export async function send(path: string, body: unknown): Promise<Answer> {
   const device = await deviceId().catch(() => {
     throw Error("failed");
   });
@@ -187,8 +243,8 @@ async function requestApi<T = Record<string, never>>(
   if (r.status === 401 && path === "session") throw Error("expired");
   if (r.status === 401 && path === "login") throw Error("badLogin");
   const result = await r.json().catch(() => {
-    throw Error("service");
+    // An error page instead of an answer: the app works on by itself.
+    throw Error(isPhone ? "offline" : "service");
   });
-  if (!r.ok) throw Error(result.error || "service");
-  return result;
+  return { status: r.ok ? 200 : r.status, body: result };
 }

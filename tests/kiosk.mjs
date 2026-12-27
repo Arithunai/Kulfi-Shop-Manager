@@ -272,12 +272,24 @@ try {
   await call(owner, "kioskLock", { code: "4321" });
   await call(owner, "kioskUnlock", { secret: setup.password });
   await call(owner, "catalog");
+  // A supplier linked to a purchase, for the backup below.
+  const { id: supplier } = await call(owner, "supplier", {
+    name: "Dairy",
+    phone: "9000000001",
+    is_default: true,
+  });
+  await db
+    .prepare(
+      "UPDATE purchases SET supplier_id=?,supplier='Dairy',version=version+1",
+    )
+    .bind(supplier)
+    .run();
   // Backups keep kiosk bills: back up, restore into an empty database, compare.
   {
     const snapshot = await call(owner, "businessBackup", {
       current: setup.password,
     });
-    assert.equal(snapshot.format, "business-9");
+    assert.equal(snapshot.format, "business-10");
     const file = await pack(snapshot, "backup round trip pass");
     const copy = await sandbox();
     try {
@@ -287,6 +299,10 @@ try {
         "backup round trip pass",
         snapshot.franchise,
       );
+      const list = (d) =>
+        d.prepare("SELECT * FROM suppliers ORDER BY id").all();
+      assert.deepEqual((await list(copy.db)).results, (await list(db)).results);
+      assert.equal((await list(copy.db)).results.length, 1);
       for (const sql of [
         "SELECT count(*) n FROM sales_bill_lines",
         "SELECT coalesce(sum(salary_paise),0)+coalesce(sum(revenue_paise),0) n FROM v_profit_loss",
@@ -303,6 +319,31 @@ try {
             .first()
         ).n > 0,
       );
+    } finally {
+      await copy.mf.dispose();
+    }
+  }
+  // A backup made before suppliers were included gets them from its purchases.
+  {
+    const old = await call(owner, "businessBackup", {
+      current: setup.password,
+    });
+    old.format = "business-9";
+    delete old.tables.suppliers;
+    const copy = await sandbox();
+    try {
+      await restoreBusinessCopy(
+        copy.db,
+        await pack(old, "backup round trip pass"),
+        "backup round trip pass",
+        old.franchise,
+      );
+      const { results } = await copy.db
+        .prepare(
+          "SELECT s.name FROM purchases p JOIN suppliers s ON s.id=p.supplier_id",
+        )
+        .all();
+      assert.deepEqual(results, [{ name: "Dairy" }]);
     } finally {
       await copy.mf.dispose();
     }

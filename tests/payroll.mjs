@@ -328,7 +328,7 @@ try {
     const snapshot = await call("businessBackup", {
       current: setup.password,
     });
-    assert.equal(snapshot.format, "business-9");
+    assert.equal(snapshot.format, "business-10");
     const file = await pack(snapshot, "backup round trip pass");
     const copy = await sandbox();
     try {

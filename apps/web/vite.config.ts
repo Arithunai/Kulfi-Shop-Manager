@@ -5,6 +5,11 @@ import { VitePWA } from "vite-plugin-pwa";
 import { environment } from "../../packages/shared/index";
 // @ts-expect-error plain JS dev tooling
 import { devWorker } from "../../scripts/dev-worker.mjs";
+// VITE_PHONE=1 builds the pages that go inside the Android app
+// (scripts/android.mjs): no service worker, and SQLite is allowed to run.
+const phone = process.env.VITE_PHONE === "1";
+const policy =
+  "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'";
 export default defineConfig(({ mode }) => {
   const env = environment.parse({
     ...loadEnv(mode, process.cwd(), ""),
@@ -23,8 +28,29 @@ export default defineConfig(({ mode }) => {
       devWorker(),
       react(),
       tailwind(),
+      // The website never uses the phone's database, so it is not shipped there.
+      !phone && {
+        name: "no-phone-database",
+        enforce: "pre" as const,
+        resolveId: (id: string) =>
+          id.startsWith("sql.js") ? "\0no-phone-database" : undefined,
+        load: (id: string) =>
+          id === "\0no-phone-database" ? "export default null" : undefined,
+      },
+      phone && {
+        name: "phone-policy",
+        transformIndexHtml: () => [
+          {
+            tag: "meta",
+            attrs: { "http-equiv": "Content-Security-Policy", content: policy },
+            injectTo: "head-prepend" as const,
+          },
+        ],
+      },
       VitePWA({
         registerType: "prompt",
+        // Removes the service worker an earlier app version left on the phone.
+        selfDestroying: phone,
         manifest: {
           name: "Kulfi Franchise Management",
           short_name: "Kulfi",

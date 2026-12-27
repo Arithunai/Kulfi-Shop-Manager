@@ -7,12 +7,14 @@ import {
   createHash,
 } from "node:crypto";
 import { model } from "../packages/database/d1/model.mjs";
+import { suppliersFromPurchases, unpack } from "../packages/shared/archive.ts";
 // The model describes the original tables; later migrations added these.
 const later = [
   "sales_bills",
   "sales_bill_lines",
   "staff_incentives",
   "incentive_awards",
+  "suppliers",
   "developers",
   "developer_invites",
   "user_prefs",
@@ -75,6 +77,9 @@ export function openBackup(blob, pass) {
       cipher.final(),
     ]).toString(),
   );
+  // Files made before suppliers were included.
+  if (snap.tables?.purchases)
+    snap.tables.suppliers ??= suppliersFromPurchases(snap.tables.purchases);
   if (
     snap.format !== 1 ||
     !snap.tables ||
@@ -91,7 +96,6 @@ export async function restoreToEmptyDatabase(db, blob, pass) {
 }
 // Business exports intentionally exclude login credentials and installation secrets.
 export async function restoreBusinessCopy(db, file, pass, franchise) {
-  const { unpack } = await import("../packages/shared/archive.ts");
   const snapshot = await unpack(file, pass, franchise);
   const schema = await rows(query(db, schemaSql));
   return restoreRows(db, schema, {

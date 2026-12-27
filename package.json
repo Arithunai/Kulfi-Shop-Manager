@@ -23,6 +23,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-i18next": "^18.0.3",
+    "sql.js": "1.17.0",
     "workbox-window": "^7.4.1",
     "zod": "^4.6.7"
   },
@@ -49,6 +50,8 @@
     "android": "node scripts/android.mjs",
     "deploy": "npm run build && wrangler deploy",
     "test:owner": "node tests/owner-seller.mjs",
+    "test:phone": "node tests/phone.mjs",
+    "test:android": "node tests/android.mjs",
     "test:kiosk": "node tests/kiosk.mjs",
     "test:payroll": "node tests/payroll.mjs",
     "test:developer": "node tests/developer.mjs"
@@ -61,6 +64,7 @@
     "@types/node": "^24.19.5",
     "@types/react": "^19.3.4",
     "@types/react-dom": "^19.3.0",
+    "@types/sql.js": "1.16.1",
     "@vitejs/plugin-react": "^5.2.0",
     "esbuild": "^0.28.2",
     "fake-indexeddb": "^6.2.9",

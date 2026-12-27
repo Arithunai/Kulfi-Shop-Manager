@@ -12,6 +12,7 @@ import { supplierRequest, supplierSchemas } from "./suppliers.mjs";
 import { catalogSchemas, catalogRequest } from "./catalog.mjs";
 import { kioskSchemas, kioskRequest } from "./kiosk.mjs";
 import { payrollSchemas, payrollRequest } from "./payroll.mjs";
+import { replicaSchemas, replicaRequest } from "./replica.mjs";
 import {
   name,
   mobile,
@@ -122,6 +123,7 @@ const schemas = {
   ...kioskSchemas,
   ...payrollSchemas,
   ...shopLossSchemas,
+  ...replicaSchemas,
   setup,
   developerSetup: z.object({
     token: z.string().regex(/^[A-Za-z0-9_-]{32,128}$/),
@@ -817,6 +819,8 @@ export async function handle(request, env) {
         payroll: payroll.results[0],
       });
     }
+    if (Object.hasOwn(replicaSchemas, path))
+      return await replicaRequest({ path, b, f, u, q, db, answer });
     if (Object.hasOwn(reportSchemas, path))
       return await reportRequest({ path, b, f, q, db, answer, fail });
     if (Object.hasOwn(restockSchemas, path))

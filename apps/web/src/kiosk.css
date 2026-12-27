@@ -206,14 +206,56 @@
   cursor: pointer;
   font-weight: 700;
 }
-.kioskBills li {
+.kioskBills > ul > li {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.kioskBills > ul > li > small {
+  white-space: nowrap;
+}
+.kioskBills .billWhen {
+  font-size: 13px;
+}
+/* Small to look at; the invisible edge keeps it easy to tap. */
+.kioskBills > ul > li > button {
+  position: relative;
+  gap: 3px;
+  min-height: 30px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  color: var(--bad, #b54136);
+  font-size: 12px;
+}
+.kioskBills > ul > li > button::after {
+  content: "";
+  position: absolute;
+  inset: -7px -4px;
+}
+.kioskBills .billItems {
+  grid-column: 1 / -1;
   display: flex;
   flex-wrap: wrap;
+  gap: 4px 14px;
+}
+.billItems li {
+  display: flex;
   align-items: center;
-  gap: 8px;
-  justify-content: space-between;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--line);
+  gap: 6px;
+  font-size: 14px;
+}
+.billItems svg,
+.billItems img {
+  flex: none;
+}
+.kioskBills li.voided .billItems > li > :first-child {
+  opacity: 0.6;
+}
+.night .kioskCart {
+  background: #152927;
 }
 .kioskBills li.voided span,
 .kioskBills li.voided strong {

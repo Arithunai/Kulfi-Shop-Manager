@@ -44,12 +44,24 @@ import {
 import { Input, Select, Button, Panel } from "../../../packages/ui";
 import { db } from "./offline";
 import {
+  isPhone,
+  phone,
+  phoneReady,
+  startPhone,
+  stopPhone,
+  waitingBefore,
+  wipePhone,
+} from "./phone";
+import {
   api,
   enroll,
   clearVault,
   hasVault,
   unlock,
   type Account,
+  ownerLease,
+  ownerSeen,
+  send,
 } from "./access";
 const errorKey = (err: unknown) =>
   err instanceof Error && i18n.exists(err.message) ? err.message : "service";
@@ -224,6 +236,7 @@ export function Gate({
     [setup, provision] = useState(false),
     [worker, choose] = useState(false),
     [offline, network] = useState(false),
+    [waiting, setWaiting] = useState(0),
     [local, available] = useState(false),
     [busy, wait] = useState(false),
     [loading, start] = useState(true),
@@ -263,6 +276,12 @@ export function Gate({
       }
     }
     await db.preferences.delete("locked");
+    if (isPhone && u.role === "owner") {
+      if (!disconnected) await ownerSeen(u);
+      await startPhone(u, scopeOf(u), send);
+      // Without internet there is only the phone's own copy to work with.
+      if (disconnected && !phoneReady()) throw Error("needOnline");
+    }
     set(u);
     locked(false);
     network(disconnected);
@@ -273,7 +292,10 @@ export function Gate({
       const state = await api<State>("session");
       if (!state.user && !state.setup) throw Error("expired");
       network(false);
-      if (state.user) verifiedAt.current = Date.now();
+      if (state.user) {
+        verifiedAt.current = Date.now();
+        await ownerSeen(state.user);
+      }
       provision(!!state.setup);
       if (state.user && !lock && !(await db.preferences.get("locked"))) {
         if (
@@ -287,7 +309,7 @@ export function Gate({
         if (!user || offline) await enter(state.user);
       } else if (!state.user) {
         set(undefined);
-        await clearVault();
+        await clearVault(true);
       }
     } catch (e) {
       const key = errorKey(e);
@@ -301,18 +323,22 @@ export function Gate({
           ok &&
           Date.parse(user.until || "") > Date.now();
         // An already authenticated owner may edit provisional drafts briefly in this tab.
-        const ownerLease =
+        const ownerStays =
           user?.role === "owner" &&
-          verifiedAt.current > 0 &&
-          Date.now() - verifiedAt.current < 15 * 60000;
-        if (!staffLease && !ownerLease) set(undefined);
+          (phoneReady()
+            ? verifiedAt.current > 0 || (await ownerLease())
+            : verifiedAt.current > 0 &&
+              Date.now() - verifiedAt.current < 15 * 60000);
+        if (!staffLease && !ownerStays) set(undefined);
       } else {
         if (user) await db.clearSessionCache(scopeOf(user)).catch(() => {});
         set(undefined);
         network(false);
         provision(false);
         if (key === "expired" || key === "denied") {
-          await clearVault().catch(() => {});
+          await clearVault(true).catch(() => {});
+          // Entries made without internet are sent after the next sign-in.
+          setWaiting(await waitingBefore().catch(() => 0));
           available(false);
         }
         error(key === "expired" && !user ? "" : key);
@@ -327,7 +353,10 @@ export function Gate({
   useEffect(() => {
     if (!user) return;
     const scope = scopeOf(user);
-    return () => db.deactivate(scope);
+    return () => {
+      stopPhone();
+      db.deactivate(scope);
+    };
   }, [user?.id, user?.device, user?.franchise]);
   useEffect(() => {
     const invalid = () => void refresh();
@@ -437,10 +466,17 @@ export function Gate({
     }
   }
   async function leave() {
+    // Signing out empties the phone; locking it without internet does not.
+    const unsent = phone()?.queue.length ?? 0;
     if (
       user &&
-      (await db.hasWork(scopeOf(user))) &&
-      !(await ask(t("syncLeaveWarning"), t("logout")))
+      (unsent || (await db.hasWork(scopeOf(user)))) &&
+      !(await ask(
+        unsent && !offline
+          ? t("phone_leave", { count: unsent })
+          : t("syncLeaveWarning"),
+        t(offline ? "lock" : "logout"),
+      ))
     )
       return;
     if (offline) {
@@ -452,7 +488,11 @@ export function Gate({
     }
     try {
       await api("logout");
-      if (user) await db.clearSessionCache(scopeOf(user));
+      if (user) {
+        if (isPhone) await wipePhone(scopeOf(user));
+        setWaiting(0);
+        await db.clearSessionCache(scopeOf(user));
+      }
       await clearVault();
       available(false);
       set(undefined);
@@ -528,7 +568,9 @@ export function Gate({
                 {t(
                   offline
                     ? local
-                      ? "localHint"
+                      ? isPhone
+                        ? "phone_unlockHint"
+                        : "localHint"
                       : "needOnline"
                     : setup
                       ? "setupHint"
@@ -614,6 +656,9 @@ export function Gate({
                 </Button>
               )}
             </>
+          )}
+          {waiting > 0 && !offline && (
+            <p role="status">{t("phone_signIn", { count: waiting })}</p>
           )}
           {err && <p role="alert">{t(err)}</p>}
         </div>

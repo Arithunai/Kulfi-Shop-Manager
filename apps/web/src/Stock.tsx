@@ -8,6 +8,7 @@ import { PageActions } from "./PageActions";
 import { Loader } from "./Loader";
 import { AddRecord, Facts } from "./Records";
 import { db } from "./offline";
+import { phoneReady } from "./phone";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -472,9 +473,9 @@ function Purchase({
   initial?: Draft;
 }) {
   const { t, amount, title, date, qty } = useLabels();
-  const [connected, setConnected] = useState(navigator.onLine);
+  const [connected, setConnected] = useState(navigator.onLine || phoneReady());
   useEffect(() => {
-    const update = () => setConnected(navigator.onLine);
+    const update = () => setConnected(navigator.onLine || phoneReady());
     window.addEventListener("online", update);
     window.addEventListener("offline", update);
     return () => {

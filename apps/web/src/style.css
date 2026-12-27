@@ -1756,6 +1756,17 @@ a.refLink:hover {
   font-size: 1.05rem;
   line-height: 1.45;
 }
+.askBox .askWarning {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 14px;
+  font-weight: 700;
+}
+.askWarning svg {
+  flex: none;
+  color: var(--bad, #b54136);
+}
 .askBox label .field {
   width: 100%;
   margin-bottom: 18px;
@@ -1769,6 +1780,8 @@ a.refLink:hover {
   width: 100%;
   margin: 0;
   min-height: 48px;
+  justify-content: center;
+  text-align: center;
 }
 .askButtons .secondary {
   background: var(--card, white);

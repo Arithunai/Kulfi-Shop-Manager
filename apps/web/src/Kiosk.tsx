@@ -20,11 +20,13 @@ import {
   Minus,
   ReceiptText,
   Trash2,
+  X,
 } from "lucide-react";
 import { inr } from "../../../packages/shared";
 import { api, type Account } from "./access";
 import { Loader } from "./Loader";
 import { db, type Operation } from "./offline";
+import { phoneReady } from "./phone";
 import { friendlyDay, type Session, type useAssigned } from "./Daily";
 import {
   billTotals,
@@ -137,7 +139,7 @@ function useOwnerKiosk(scope: string, enabled: boolean) {
       const cached = await db.read<Day[]>(scope, "kioskDays");
       if (cached) setDays((d) => d ?? cached);
       try {
-        if (!navigator.onLine) throw Error("needOnline");
+        if (!navigator.onLine && !phoneReady()) throw Error("needOnline");
         await db.flush(scope, async (op) => {
           if (!isBill(op) && !isVoid(op)) return "failed";
           const p = op.payload;
@@ -338,7 +340,11 @@ export function Kiosk({
   async function cancel(bill: Bill) {
     if (!day) return;
     const reason = (
-      await askText(t("kiosk_voidReason"), t("kiosk_cancel"))
+      await askText(
+        t("kiosk_voidReason"),
+        t("kiosk_cancel"),
+        t("kiosk_cancelWarning", { amount: money(bill.total) }),
+      )
     )?.trim();
     if (!reason || reason.length < 3) return;
     try {
@@ -467,7 +473,7 @@ export function Kiosk({
               <ul>
                 {[...bills].reverse().map((b) => (
                   <li key={b.id} className={b.voided ? "voided" : ""}>
-                    <span>
+                    <span className="billWhen">
                       {new Date(b.billed_at).toLocaleTimeString(lng, {
                         timeZone: "Asia/Kolkata",
                         hour: "2-digit",
@@ -480,10 +486,31 @@ export function Kiosk({
                     {b.voided ? (
                       <small>{t("kiosk_cancelled")}</small>
                     ) : (
-                      <button onClick={() => void cancel(b)}>
-                        {t("kiosk_cancel")}
+                      <button
+                        aria-label={t("kiosk_cancel") + " · " + money(b.total)}
+                        onClick={() => void cancel(b)}
+                      >
+                        <X size={14} aria-hidden />
+                        {t("kiosk_cancelShort")}
                       </button>
                     )}
+                    <ul className="billItems">
+                      {b.lines.map((l) => {
+                        const p = day!.items.find(
+                          (i) => i.product_id === l.product_id,
+                        );
+                        return (
+                          p && (
+                            <li key={l.product_id}>
+                              <KulfiGlyph item={p} size={30} />
+                              <span>
+                                {name(p)} <b>×{l.qty}</b>
+                              </span>
+                            </li>
+                          )
+                        );
+                      })}
+                    </ul>
                     {b.pending && <small>{t("kiosk_waiting")}</small>}
                   </li>
                 ))}

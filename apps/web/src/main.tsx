@@ -54,6 +54,8 @@ import {
 import { date, health } from "../../../packages/shared";
 import { Button, Panel, Status } from "../../../packages/ui";
 import { db } from "./offline";
+import { isPhone, usePhone } from "./phone";
+import { PhoneNotes, PhoneSync } from "./PhoneSync";
 import "./style.css";
 import "./theme.css";
 import "./views.css";
@@ -117,7 +119,8 @@ const icons: Record<string, typeof Package> = {
 };
 let storageError = false;
 async function boot() {
-  if ("serviceWorker" in navigator) registerSW({ immediate: true });
+  // The app has every page inside it; only the website needs a service worker.
+  if (!isPhone && "serviceWorker" in navigator) registerSW({ immediate: true });
   const pref = await db.preferences.get("locale").catch(() => {
     storageError = true;
     return undefined;
@@ -303,6 +306,7 @@ function App({
     offline,
   );
   const kioskLocked = useKioskLock(user);
+  const device = usePhone();
   const [existingCount, setCount] = useState(0),
     [now, setNow] = useState(new Date());
   const count = staff ? assignment.ops.length : existingCount;
@@ -350,7 +354,8 @@ function App({
       .count()
       .then(setCount)
       .catch(() => setError(true));
-    if ("serviceWorker" in navigator)
+    if (isPhone) setReady(true);
+    else if ("serviceWorker" in navigator)
       navigator.serviceWorker.ready.then(() => setReady(true));
     return () => {
       clearInterval(timer);
@@ -573,7 +578,8 @@ function App({
         <main className={page === "kiosk" ? "kioskMain" : undefined}>
           {error && <p role="alert">{t("failed")}</p>}
           {count > 0 && <p role="alert">{t("unsent")}</p>}
-          {server === "offline" && (
+          {device && <PhoneNotes user={user} />}
+          {server === "offline" && !device?.ready && (
             <p className="notice">
               <CloudOff size={18} />
               {t("offline")} ·{" "}
@@ -635,7 +641,11 @@ function App({
                     }
                   />
                 ) : (
-                  <Dashboard online={server !== "offline" && !offline} />
+                  <Dashboard
+                    online={
+                      (server !== "offline" && !offline) || !!device?.ready
+                    }
+                  />
                 )}
                 {staff && (
                   <div className="gridbox">
@@ -701,7 +711,11 @@ function App({
                 ) : !staff && page === "products" ? (
                   <Catalog record={record} />
                 ) : page === "sync" ? (
-                  sync
+                  isPhone && !staff ? (
+                    <PhoneSync user={user} status={status} />
+                  ) : (
+                    sync
+                  )
                 ) : page === "theme" ? (
                   <ThemeSettings />
                 ) : page === "language" ? (

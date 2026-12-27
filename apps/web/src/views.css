@@ -448,3 +448,56 @@ main .calChosen h3 {
     border-radius: 14px;
   }
 }
+
+/* Android app: notes about offline work, and the sync page. */
+a.phoneNote {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  text-decoration: none;
+}
+a.phoneNote svg {
+  flex: none;
+}
+.phoneSync {
+  display: grid;
+  gap: 14px;
+}
+.phoneSync h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.phoneEntries {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.phoneEntries li {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.phoneEntries small {
+  display: block;
+  margin-top: 2px;
+}
+.phoneEntryActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.phoneEntryActions button {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+}
