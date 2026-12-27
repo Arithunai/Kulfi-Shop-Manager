@@ -151,6 +151,14 @@
   .clay :focus-visible {
     outline-color: #5b3f99;
   }
+  /* Bold letters everywhere; headings and figures one step heavier. */
+  .clay *,
+  .clay *::before {
+    font-weight: 700 !important;
+  }
+  .clay :is(h1, h2, h3, strong, b, dd, .metric strong, .action, .kioskPay) {
+    font-weight: 800 !important;
+  }
   /* Surfaces */
   .clay .panel,
   .clay .accountPopover,

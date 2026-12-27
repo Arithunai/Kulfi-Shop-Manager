@@ -51,14 +51,14 @@ const themeNames: Record<Theme, string> = {
   clay: "theme_clay",
 };
 const defaults = {
-  theme: "light" as Theme,
+  theme: "clay" as Theme,
   compact: true,
   larger: false,
   period: "month",
   order: charts,
   hidden: [] as string[],
-  // Lists shown as tiles; every other list is a plain list.
-  tiles: [] as string[],
+  // Lists shown as a plain list; every other list is tiles.
+  lists: [] as string[],
 };
 type Prefs = typeof defaults;
 const Context = createContext({ prefs: defaults, save: (_p: Prefs) => {} });
@@ -75,14 +75,20 @@ export function Personalize({
     try {
       const p = JSON.parse(localStorage.getItem(key) || "null");
       if (p && Array.isArray(p.hidden) && Array.isArray(p.order)) {
-        // Dark mode was a tick box before themes had their own page.
-        const { dark, ...rest } = p;
-        // A period that is no longer offered must not reset everything else.
+        // Choices saved before Clay and tiles became the starting point have no
+        // "lists": dark mode is kept, everyone else starts on the new look.
+        const { dark, tiles: _, ...rest } = p;
+        const current = Array.isArray(p.lists) && themes.includes(p.theme);
         return {
           ...rest,
-          tiles: Array.isArray(p.tiles) ? p.tiles : [],
-          theme: themes.includes(p.theme) ? p.theme : dark ? "dark" : "light",
+          lists: current ? p.lists : [],
+          theme: current
+            ? p.theme
+            : dark || p.theme === "dark"
+              ? "dark"
+              : defaults.theme,
           order: chartOrder(p.order),
+          // A period that is no longer offered must not reset everything else.
           period: startPeriods.includes(p.period) ? p.period : defaults.period,
         };
       }
@@ -149,7 +155,7 @@ export function ThemeButton() {
   );
 }
 export const useTiles = (name: string) =>
-  usePreferences().prefs.tiles.includes(name);
+  !usePreferences().prefs.lists.includes(name);
 // List or tiles, remembered for each list on this device.
 export function ViewSwitch({ name }: { name: string }) {
   const { t } = useTranslation(),
@@ -165,9 +171,9 @@ export function ViewSwitch({ name }: { name: string }) {
           aria-label={t(tile ? "view_tile" : "view_list")}
           title={t(tile ? "view_tile" : "view_list")}
           onClick={() => {
-            const others = prefs.tiles.filter((x) => x !== name);
+            const others = prefs.lists.filter((x) => x !== name);
             try {
-              save({ ...prefs, tiles: tile ? [...others, name] : others });
+              save({ ...prefs, lists: tile ? others : [...others, name] });
             } catch {}
           }}
         >
@@ -290,7 +296,7 @@ export function Preferences({
         e.preventDefault();
         try {
           // Theme and list views can change elsewhere while this page is open.
-          save({ ...p, theme: prefs.theme, tiles: prefs.tiles });
+          save({ ...p, theme: prefs.theme, lists: prefs.lists });
           show("updated");
         } catch {
           show("failed");

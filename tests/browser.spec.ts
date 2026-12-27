@@ -179,14 +179,16 @@ test("fresh disposable setup through staff offline sign-in", async ({
   await expect(page.locator("#splash")).toHaveCount(0);
   await page.goto("/#owner/reports");
   await expect(page.locator(".reportsPage .recordLink")).toHaveCount(12);
-  // Lists can be shown as tiles; the choice is kept after a reload.
-  await page.getByRole("button", { name: "Tile view" }).click();
-  await expect(page.locator(".linkTiles .recordLink")).toHaveCount(12);
-  await page.reload();
+  // Clay and tiles are the starting look; list view is kept after a reload.
+  await expect(page.locator(".displayPrefs.clay")).toBeVisible();
   await expect(page.locator(".linkTiles .recordLink")).toHaveCount(12);
   await page.getByRole("button", { name: "List view" }).click();
   await expect(page.locator(".linkTiles")).toHaveCount(0);
+  await page.reload();
   await expect(page.locator(".reportsPage .recordLink")).toHaveCount(12);
+  await expect(page.locator(".linkTiles")).toHaveCount(0);
+  await page.getByRole("button", { name: "Tile view" }).click();
+  await expect(page.locator(".linkTiles .recordLink")).toHaveCount(12);
   await page.locator(".reportsPage .recordLink").first().click();
   await expect(page.locator(".reportsPage .reportMetrics")).toBeVisible();
   await page.goto("/#owner/inventory/restock/settings");
@@ -255,7 +257,11 @@ test("fresh disposable setup through staff offline sign-in", async ({
     const key = Object.keys(localStorage).find((k) =>
       k.startsWith("display:"),
     )!;
-    const { theme: _, ...old } = JSON.parse(localStorage.getItem(key)!);
+    const {
+      theme: _,
+      lists: __,
+      ...old
+    } = JSON.parse(localStorage.getItem(key)!);
     localStorage.setItem(key, JSON.stringify({ ...old, dark: true }));
   });
   await page.reload();

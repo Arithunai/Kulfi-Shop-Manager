@@ -363,3 +363,7 @@ Settings has a separate Theme page with Light, Dark mode and the new Clay look (
 ## 27 December 2026 • Theme button, list and tile views
 
 A button in the top bar switches between Light, Dark mode and Clay. Lists have a switch for list or tile view: products, categories, daily operations, inventory, purchases, suppliers, staff, salary, expenses, restock, shop wastage, reports, devices, and the staff stock, returns, collection and submit pages. Each list remembers its own choice on that device. Tiles show the main figures; open one for the rest.
+
+## 27 December 2026 • Clay and tiles by default
+
+Clay is now the starting theme and lists start as tiles. Anyone on Dark mode keeps it; other earlier theme and list choices start again from the new look, and can be changed back. Text in Clay is bold.
