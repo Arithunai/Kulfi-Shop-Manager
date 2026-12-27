@@ -62,6 +62,7 @@ export function Grid({
   className = "",
   tile,
   ownSwitch = true,
+  calendar = false,
 }: {
   name: string;
   headers: string[];
@@ -70,6 +71,7 @@ export function Grid({
   numeric?: number[];
   className?: string;
   tile?: number[]; // columns kept in tile view, besides the first
+  calendar?: boolean; // the page also has a calendar view
   ownSwitch?: boolean; // false when the page shows the switch itself
 }) {
   const tiles = useTiles(name);
@@ -112,7 +114,9 @@ export function Grid({
               }}
             />
           )}
-          {ownSwitch && rows.length > 0 && <ViewSwitch name={name} />}
+          {ownSwitch && rows.length > 0 && (
+            <ViewSwitch name={name} calendar={calendar} />
+          )}
         </div>
       )}
       <div className="kulfiScroll">

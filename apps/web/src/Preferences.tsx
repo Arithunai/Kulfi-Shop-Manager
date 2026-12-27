@@ -9,6 +9,7 @@ import { useTranslation } from "react-i18next";
 import {
   ArrowUp,
   ArrowDown,
+  CalendarDays,
   LayoutGrid,
   List,
   Moon,
@@ -154,32 +155,59 @@ export function ThemeButton() {
     </button>
   );
 }
-export const useTiles = (name: string) =>
-  !usePreferences().prefs.lists.includes(name);
-// List or tiles, remembered for each list on this device.
-export function ViewSwitch({ name }: { name: string }) {
+type View = "list" | "tile" | "calendar";
+const viewIcons = { list: List, tile: LayoutGrid, calendar: CalendarDays };
+// A page in calendar view is kept as "name:calendar".
+const viewOf = (saved: string[], name: string): View =>
+  saved.includes(name + ":calendar")
+    ? "calendar"
+    : saved.includes(name)
+      ? "list"
+      : "tile";
+export const useView = (name: string) =>
+  viewOf(usePreferences().prefs.lists, name);
+export const useTiles = (name: string) => useView(name) === "tile";
+// List or tiles (and a calendar where the page has one), remembered for each
+// list on this device.
+export function ViewSwitch({
+  name,
+  calendar = false,
+}: {
+  name: string;
+  calendar?: boolean;
+}) {
   const { t } = useTranslation(),
     { prefs, save } = usePreferences(),
-    tiles = useTiles(name);
+    current = useView(name);
+  const views: View[] = calendar
+    ? ["list", "tile", "calendar"]
+    : ["list", "tile"];
   return (
     <div className="viewSwitch" role="group" aria-label={t("view_as")}>
-      {[false, true].map((tile) => (
-        <button
-          type="button"
-          key={String(tile)}
-          aria-pressed={tiles === tile}
-          aria-label={t(tile ? "view_tile" : "view_list")}
-          title={t(tile ? "view_tile" : "view_list")}
-          onClick={() => {
-            const others = prefs.lists.filter((x) => x !== name);
-            try {
-              save({ ...prefs, lists: tile ? others : [...others, name] });
-            } catch {}
-          }}
-        >
-          {tile ? <LayoutGrid size={18} /> : <List size={18} />}
-        </button>
-      ))}
+      {views.map((view) => {
+        const Icon = viewIcons[view];
+        return (
+          <button
+            type="button"
+            key={view}
+            aria-pressed={current === view}
+            aria-label={t("view_" + view)}
+            title={t("view_" + view)}
+            onClick={() => {
+              const lists = prefs.lists.filter(
+                (x) => x !== name && x !== name + ":calendar",
+              );
+              if (view === "list") lists.push(name);
+              if (view === "calendar") lists.push(name + ":calendar");
+              try {
+                save({ ...prefs, lists });
+              } catch {}
+            }}
+          >
+            <Icon size={18} />
+          </button>
+        );
+      })}
     </div>
   );
 }

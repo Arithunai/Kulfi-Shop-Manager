@@ -212,3 +212,239 @@ main .issuedTiles .kulfiGlyph {
     background: var(--well);
   }
 }
+
+/* Daily operations as a month calendar. */
+.calMonth {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: auto;
+  min-width: 0;
+}
+main .calMonth h2 {
+  min-width: 0;
+  margin: 0;
+  font-size: 17px;
+  line-height: 1.2;
+  text-align: center;
+}
+main .dayCalendar .calMonth button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  min-width: 40px;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--teal);
+}
+main .dayCalendar .calMonth button:disabled {
+  opacity: 0.3;
+}
+main .dayCalendar .calTotals {
+  margin: 0 0 10px;
+  font-size: 14px;
+}
+.calGrid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+}
+.calHead {
+  color: var(--grey);
+  font-size: 12px;
+  font-weight: 650;
+  text-align: center;
+  overflow: hidden;
+}
+main .dayCalendar .calDay {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2px;
+  width: auto;
+  min-width: 0;
+  min-height: 74px;
+  margin: 0;
+  padding: 6px 2px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: transparent;
+  color: var(--ink);
+  font-size: 13px;
+  line-height: 1.2;
+}
+main .dayCalendar .calDay.closed {
+  background: var(--mint) !important;
+}
+main .dayCalendar .calDay.open {
+  background: var(--cautionSoft, #fff2d3) !important;
+}
+main .dayCalendar .calDay:disabled {
+  opacity: 0.45;
+}
+main .dayCalendar .calDay.today b {
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--fill, var(--teal));
+  color: var(--onFill, var(--card, white));
+}
+main .dayCalendar .calDay[aria-pressed="true"] {
+  border-color: var(--teal) !important;
+  box-shadow: inset 0 0 0 1px var(--teal);
+}
+.calMoney {
+  font-weight: 700;
+  white-space: nowrap;
+}
+:is(.calMoney, .calHead) > :last-child {
+  display: none;
+}
+.calDots {
+  display: flex;
+  gap: 3px;
+  min-height: 7px;
+}
+.calDots i,
+.calKey i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #c2660a;
+}
+.calDots i.closed,
+.calKey i.closed {
+  background: var(--good, #137352);
+}
+main .dayCalendar .calKey {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 0;
+  color: var(--grey);
+  font-size: 12px;
+}
+.calKey i:not(:first-child) {
+  margin-left: 10px;
+}
+.calChosen {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+main .calChosen h3 {
+  margin: 0 0 10px;
+  font-size: 16px;
+}
+.calChosen .recordState.good {
+  color: var(--good, #137352);
+}
+.calChosen .recordState.warn {
+  color: var(--caution, #925000);
+}
+.clay main .dayCalendar .calDay.today b {
+  background: var(--ink);
+  color: var(--card);
+}
+.night main .dayCalendar .calDay.open {
+  background: #46371a !important;
+}
+.night main .dayCalendar .calDay.today b {
+  color: var(--page);
+}
+.night .calDots i,
+.night .calKey i {
+  background: #ffb35c;
+}
+.night :is(.calDots, .calKey) i.closed {
+  background: #8ae5b8;
+}
+.night .calChosen .recordState.good {
+  color: #8ae5b8;
+}
+.night .calChosen .recordState.warn {
+  color: #ffb79f;
+}
+@media (max-width: 600px) {
+  .calGrid {
+    gap: 3px;
+  }
+  main .dayCalendar .calDay {
+    min-height: 58px;
+    padding: 5px 0;
+    border-radius: 10px;
+  }
+  .calMoney {
+    font-size: 10px;
+    letter-spacing: -0.03em;
+  }
+  :is(.calMoney, .calHead) > :first-child {
+    display: none;
+  }
+  :is(.calMoney, .calHead) > :last-child {
+    display: inline;
+  }
+  main .calMonth h2 {
+    font-size: 15px;
+  }
+  main .dayCalendar .calMonth button {
+    width: 32px;
+    min-width: 32px;
+  }
+  main .dayCalendar .viewBar {
+    gap: 4px;
+  }
+  main .dayCalendar .viewSwitch button,
+  main .kulfiList .viewSwitch:has(:nth-child(3)) button {
+    width: 40px;
+    min-width: 40px;
+  }
+}
+
+/* Clay: every day is a raised tile. Days with records take the tile colours
+   in turn, the rest stay cream; the dots say whether a day is closed. */
+.clay main .calDay {
+  --tile: var(--card);
+}
+.clay main .calDay:is(.open, .closed) {
+  --tile: var(--pastel-1);
+}
+.clay main .calDay:is(.open, .closed):nth-child(4n + 2) {
+  --tile: var(--pastel-2);
+}
+.clay main .calDay:is(.open, .closed):nth-child(4n + 3) {
+  --tile: var(--pastel-3);
+}
+.clay main .calDay:is(.open, .closed):nth-child(4n) {
+  --tile: var(--pastel-4);
+}
+.clay main .dayCalendar .calDay {
+  border: 2px solid transparent;
+  border-radius: 18px;
+  background: var(--tile) padding-box !important;
+  box-shadow: var(--puffShadow);
+}
+.clay main .dayCalendar .calDay:disabled {
+  opacity: 0.55;
+  box-shadow: none;
+}
+.clay main .dayCalendar .calDay[aria-pressed="true"] {
+  border-color: var(--ink) !important;
+}
+.clay .calGrid {
+  gap: 10px;
+}
+@media (max-width: 600px) {
+  .clay .calGrid {
+    gap: 6px 4px;
+  }
+  .clay main .dayCalendar .calDay {
+    border-width: 1.5px;
+    border-radius: 14px;
+  }
+}

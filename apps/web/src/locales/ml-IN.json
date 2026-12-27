@@ -729,5 +729,9 @@
   "dash_viewAmounts": "തുകകൾ കാണുക",
   "view_as": "കാണിക്കുന്ന രീതി",
   "view_list": "പട്ടിക",
-  "view_tile": "ടൈലുകൾ"
+  "view_tile": "ടൈലുകൾ",
+  "view_calendar": "കലണ്ടർ",
+  "cal_prev": "കഴിഞ്ഞ മാസം",
+  "cal_next": "അടുത്ത മാസം",
+  "cal_none": "ഈ തീയതിയിൽ വിൽപ്പന ദിവസമില്ല"
 }

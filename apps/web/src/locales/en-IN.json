@@ -729,5 +729,9 @@
   "dash_viewAmounts": "View amounts",
   "view_as": "Show as",
   "view_list": "List view",
-  "view_tile": "Tile view"
+  "view_tile": "Tile view",
+  "view_calendar": "Calendar view",
+  "cal_prev": "Previous month",
+  "cal_next": "Next month",
+  "cal_none": "No sales day on this date"
 }

@@ -21,7 +21,8 @@ import { db, type Operation } from "./offline";
 import { isBill, isVoid, type Bill, type BillLine } from "./kioskOps";
 import type { Incentive } from "./Incentive";
 import { AddRecord } from "./Records";
-import { ViewSwitch, useTiles } from "./Preferences";
+import { ViewSwitch, useTiles, useView } from "./Preferences";
+import { DayCalendar } from "./DayCalendar";
 import "./daily.css";
 
 type Item = {
@@ -541,6 +542,7 @@ export function Daily({ record }: { record: string }) {
     i18n: { language: locale },
   } = useTranslation();
   const period = usePeriod("daily");
+  const calendar = useView("daily") === "calendar";
   const onDate = /^on\/(\d{4}-\d{2}-\d{2})$/.exec(record)?.[1];
   const [data, set] = useState<Session | List>(),
     [revision, refresh] = useState(0),
@@ -597,6 +599,10 @@ export function Daily({ record }: { record: string }) {
         <Retry error={error} retry={() => refresh(revision + 1)} />
       ) : !data ? (
         <Loader />
+      ) : "rows" in data && calendar && !onDate && data.rows.length ? (
+        <div className="panel">
+          <DayCalendar rows={data.rows} />
+        </div>
       ) : "rows" in data ? (
         <div className="panel">
           {!data.rows.length && <p>{t("empty")}</p>}
@@ -618,6 +624,7 @@ export function Daily({ record }: { record: string }) {
           {!!dayRows.length && (
             <Grid
               name="daily"
+              calendar={!onDate}
               tile={[1, 2, 5]}
               status={2}
               numeric={[3, 4, 5]}

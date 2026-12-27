@@ -367,3 +367,9 @@ A button in the top bar switches between Light, Dark mode and Clay. Lists have a
 ## 27 December 2026 • Clay and tiles by default
 
 Clay is now the starting theme and lists start as tiles. Anyone on Dark mode keeps it; other earlier theme and list choices start again from the new look, and can be changed back. Text in Clay is bold.
+
+## 27 December 2026 • Calendar for daily operations
+
+Daily operations has a third view, a month calendar. Each day shows its sales and a dot for each seller (green when closed, orange when not). Tapping a day lists its records below.
+
+In Clay, each day in the calendar is a raised clay tile in the same colours as the tile view.

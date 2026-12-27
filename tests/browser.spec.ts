@@ -769,7 +769,19 @@ test("fresh disposable setup through staff offline sign-in", async ({
   await expect(panel.locator(".dailyPage .recordState").first()).toHaveText(
     "Stock received",
   );
-  await panel.locator(".dailyPage .recordLink").first().click();
+  // Calendar view: today is chosen and its record opens from below the month.
+  await panel.getByRole("button", { name: "Calendar view" }).click();
+  await expect(panel.locator(".calDay.today.open")).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await expect(panel.locator(".calChosen .recordLink")).toHaveCount(1);
+  await expect(
+    panel.getByRole("button", { name: "Next month" }),
+  ).toBeDisabled();
+  await panel.reload();
+  await expect(panel.locator(".dayCalendar")).toBeVisible();
+  await panel.locator(".calChosen .recordLink").click();
   await expect(panel.locator(".deskTotals")).toContainText("₹687.50");
   await panel.screenshot({
     path: "test-results/ownerReturns.png",

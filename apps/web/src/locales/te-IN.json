@@ -729,5 +729,9 @@
   "dash_viewAmounts": "మొత్తాలను చూడండి",
   "view_as": "చూపే విధానం",
   "view_list": "జాబితా",
-  "view_tile": "టైల్స్"
+  "view_tile": "టైల్స్",
+  "view_calendar": "క్యాలెండర్",
+  "cal_prev": "మునుపటి నెల",
+  "cal_next": "తదుపరి నెల",
+  "cal_none": "ఈ తేదీన అమ్మకపు రోజు లేదు"
 }
