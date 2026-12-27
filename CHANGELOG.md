@@ -379,3 +379,5 @@ In Clay, each day in the calendar is a raised clay tile in the same colours as t
 The Android app (version 2.0) carries every page inside it. The owner's shop data is kept encrypted on the phone; stock allocation, returns, day closing, purchases, wastage, expenses, salaries and kiosk bills can be entered without internet or while the website is down, and are sent once, in order, when it is back. Added an owner phone PIN, a sync page with waiting and refused entries, a notice when a new app version is ready, and an emulator test. Kiosk bills now show each item with its picture and quantity, a small cancel button and a warning before cancelling. Fixed the unreadable kiosk total in the dark theme.
 
 Backups (format business-10) now include suppliers. Older backup files still open, with their suppliers rebuilt from the purchases that name them.
+
+Restoring a backup has no record limit any more. A restore is still all or nothing.

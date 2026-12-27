@@ -108,6 +108,23 @@ export async function restoreBusinessCopy(db, file, pass, franchise) {
     },
   });
 }
+// Many rows go in one statement, so a shop of any size is restored in a single
+// batch: all of it or nothing. D1 takes values of up to 2 MB.
+function* parts(rows, limit = 500_000) {
+  let part = [],
+    size = 0;
+  for (const row of rows) {
+    const bytes = Buffer.byteLength(row) + 1;
+    if (part.length && size + bytes > limit) {
+      yield "[" + part.join() + "]";
+      part = [];
+      size = 0;
+    }
+    part.push(row);
+    size += bytes;
+  }
+  if (part.length) yield "[" + part.join() + "]";
+}
 async function restoreRows(db, schema, snap) {
   const existing = await db.batch(
     [...tables, "auth_sessions", "auth_limits"].map((t) =>
@@ -133,14 +150,15 @@ async function restoreRows(db, schema, snap) {
   let count = 0;
   for (const t of tables) {
     if (!Array.isArray(snap.tables[t])) throw Error("Invalid rows");
-    for (const row of snap.tables[t]) {
-      const cols = columns[t];
-      if (
-        !row ||
-        Object.keys(row).sort().join() !== [...allColumns[t]].sort().join()
-      )
+    const cols = columns[t],
+      expected = [...allColumns[t]].sort().join();
+    for (const row of snap.tables[t])
+      if (!row || Object.keys(row).sort().join() !== expected)
         throw Error("Invalid columns");
-      if (++count > 500) throw Error("Pilot restore limit exceeded");
+    count += snap.tables[t].length;
+    for (const part of parts(
+      snap.tables[t].map((row) => JSON.stringify(cols.map((c) => row[c]))),
+    ))
       statements.push(
         db
           .prepare(
@@ -148,13 +166,12 @@ async function restoreRows(db, schema, snap) {
               ident(t) +
               " (" +
               cols.map(ident).join(",") +
-              ") VALUES (" +
-              cols.map(() => "?").join(",") +
-              ")",
+              ") SELECT " +
+              cols.map((_, i) => `value->>'$[${i}]'`).join(",") +
+              " FROM json_each(?) ORDER BY key",
           )
-          .bind(...cols.map((c) => row[c])),
+          .bind(part),
       );
-    }
   }
   statements.push(
     ...triggers.map((t) => query(db, t.sql)),
