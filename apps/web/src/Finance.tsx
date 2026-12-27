@@ -322,6 +322,7 @@ export function Finance({ type, record }: { type: Type; record: string }) {
               {(!!rows.length || !list.rows.length) && (
                 <Grid
                   name={type}
+                  tile={[1, 3, 4]}
                   status={4}
                   numeric={[3]}
                   headers={[

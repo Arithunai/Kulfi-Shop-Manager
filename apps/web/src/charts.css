@@ -1,16 +1,16 @@
 .tone-sold,
 .tone-shop,
 .tone-paid {
-  background: #08766b;
-  stroke: #08766b;
+  background: var(--tone, #08766b);
+  stroke: var(--tone, #08766b);
 }
 .tone-staff {
-  background: #6bb8a8;
-  stroke: #6bb8a8;
+  background: var(--tone2, #6bb8a8);
+  stroke: var(--tone2, #6bb8a8);
 }
 .tone-returned {
-  background: #a9dccf;
-  stroke: #a9dccf;
+  background: var(--tone3, #a9dccf);
+  stroke: var(--tone3, #a9dccf);
 }
 .tone-lost,
 .tone-warn {
@@ -23,15 +23,15 @@
 }
 .tone-left,
 .tone-due {
-  background: #c9d6d3;
-  stroke: #c9d6d3;
+  background: var(--tone0, #c9d6d3);
+  stroke: var(--tone0, #c9d6d3);
 }
 .stackBar {
   position: relative;
   display: flex;
   height: 12px;
   border-radius: 6px;
-  background: #edf3f1;
+  background: var(--soft, #edf3f1);
   overflow: visible;
 }
 .stackBar > i {
@@ -121,7 +121,7 @@ a.barRow:active {
   stroke-linecap: round;
 }
 .kRing .kRingTrack {
-  stroke: #e4eeeb;
+  stroke: var(--soft, #e4eeeb);
 }
 .kRing .kRingValue {
   background: none;
@@ -143,13 +143,13 @@ a.barRow:active {
   gap: 8px;
 }
 .compareBar b.short {
-  color: #b54136;
+  color: var(--bad, #b54136);
 }
 .compareBar b.over {
-  color: #a76612;
+  color: var(--caution, #a76612);
 }
 .compareBar b.even {
-  color: #08766b;
+  color: var(--good, #08766b);
 }
 .chartPanel {
   display: grid;
@@ -173,13 +173,13 @@ a.barRow:active {
   height: 5px;
   margin-top: 6px;
   border-radius: 3px;
-  background: #e4eeeb;
+  background: var(--soft, #e4eeeb);
   overflow: hidden;
 }
 .rowMeter i {
   display: block;
   height: 100%;
-  background: #08766b;
+  background: var(--tone, #08766b);
 }
 main .barList a.barRow,
 main .barList a.barRow * {

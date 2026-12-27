@@ -94,8 +94,15 @@ export function Dashboard({ online }: { online: boolean }) {
     Date.parse(to) - Date.parse(from) <= 365 * 86400000;
   useEffect(() => {
     let active = true;
+    // Losing the connection keeps the figures already shown for these dates.
     const stop = (message: string) => {
-      setData(undefined);
+      setData((d) =>
+        ["offline", "service"].includes(message) &&
+        d?.from === from &&
+        d.to === to
+          ? d
+          : undefined,
+      );
       setError(message);
       setLoading(false);
     };
@@ -231,10 +238,11 @@ export function Dashboard({ online }: { online: boolean }) {
           </>
         )}
       </PageActions>
-      {error ? (
+      {error && !(data && error === "offline") && (
         <p role="alert">{t(error)}</p>
-      ) : !data ? (
-        <Loader />
+      )}
+      {!data ? (
+        !error && <Loader />
       ) : (
         <div
           className={"dashBody" + (loading ? " loading" : "")}

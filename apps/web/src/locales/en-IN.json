@@ -448,6 +448,9 @@
   "compact": "Compact layout",
   "larger": "Larger text",
   "dark": "Dark mode",
+  "theme": "Theme",
+  "theme_light": "Light",
+  "theme_clay": "Clay",
   "localPrefs": "Saved for this account on this device",
   "moveUp": "Move up",
   "moveDown": "Move down",
@@ -616,7 +619,8 @@
   "set_data": "Data",
   "set_profileHint": "Name, address, contact and logo on bills and reports",
   "set_languageHint": "Your language and the franchise default",
-  "set_appearanceHint": "Dark mode, text size, layout and dashboard period",
+  "set_appearanceHint": "Text size, layout and dashboard period",
+  "set_themeHint": "Light, dark or clay colours for the whole app",
   "set_categoriesHint": "Groups like pot, stick and plate kulfi",
   "set_productsHint": "Flavours, prices, stock levels and kulfi look",
   "set_reasonsHint": "Quick reasons for melted, damaged or lost stock",
@@ -722,5 +726,8 @@
   "dash_calendar": "Sales calendar",
   "dash_pictureIs": "1 picture = {{n}} sold",
   "dash_squareIs": "Each square is 1% of your stock",
-  "dash_viewAmounts": "View amounts"
+  "dash_viewAmounts": "View amounts",
+  "view_as": "Show as",
+  "view_list": "List view",
+  "view_tile": "Tile view"
 }

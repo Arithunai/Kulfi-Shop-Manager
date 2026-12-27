@@ -179,6 +179,14 @@ test("fresh disposable setup through staff offline sign-in", async ({
   await expect(page.locator("#splash")).toHaveCount(0);
   await page.goto("/#owner/reports");
   await expect(page.locator(".reportsPage .recordLink")).toHaveCount(12);
+  // Lists can be shown as tiles; the choice is kept after a reload.
+  await page.getByRole("button", { name: "Tile view" }).click();
+  await expect(page.locator(".linkTiles .recordLink")).toHaveCount(12);
+  await page.reload();
+  await expect(page.locator(".linkTiles .recordLink")).toHaveCount(12);
+  await page.getByRole("button", { name: "List view" }).click();
+  await expect(page.locator(".linkTiles")).toHaveCount(0);
+  await expect(page.locator(".reportsPage .recordLink")).toHaveCount(12);
   await page.locator(".reportsPage .recordLink").first().click();
   await expect(page.locator(".reportsPage .reportMetrics")).toBeVisible();
   await page.goto("/#owner/inventory/restock/settings");
@@ -186,7 +194,7 @@ test("fresh disposable setup through staff offline sign-in", async ({
   await expect(page.locator(".restockPage form")).toBeVisible();
   await page.goto("/#owner/settings");
   // Settings is a grouped index: 15 links in 5 groups, plus the business card.
-  await expect(page.locator(".hub .recordLink")).toHaveCount(15);
+  await expect(page.locator(".hub .recordLink")).toHaveCount(16);
   await expect(page.locator(".hub .settingsGroup")).toHaveCount(5);
   await expect(page.locator(".hub .businessCard")).toContainText("Fixture");
   await shot("settingsHub");
@@ -219,11 +227,41 @@ test("fresh disposable setup through staff offline sign-in", async ({
   await page.locator(".hub .recordLink").click();
   await expect(page).toHaveURL(/#owner\/settings\/appearance$/);
   await expect(page.locator(".prefs")).toBeVisible();
-  await page.getByLabel("Dark mode").check();
-  await page.locator(".prefs .action").click();
-  await expect(page.locator(".night")).toBeVisible();
-  await page.getByLabel("Dark mode").uncheck();
-  await page.locator(".prefs .action").click();
+  // Theme has its own page; a tap applies it, and it is kept after a reload.
+  await page.goto("/#owner/settings/theme");
+  await page.getByRole("radio", { name: "Clay" }).check();
+  await expect(page.locator(".displayPrefs.clay")).toBeVisible();
+  await page.reload();
+  await expect(page.locator(".displayPrefs.clay")).toBeVisible();
+  await expect(page.getByRole("radio", { name: "Clay" })).toBeChecked();
+  await check();
+  await page.getByRole("radio", { name: "Dark mode" }).check();
+  await expect(page.locator(".displayPrefs.night")).toBeVisible();
+  await expect(page.locator(".displayPrefs.clay")).toHaveCount(0);
+  await page.getByRole("radio", { name: "Light" }).check();
+  await expect(page.locator(".displayPrefs.night")).toHaveCount(0);
+  // The button in the top bar goes round the same three themes.
+  const themeButton = page.locator("header .themeButton");
+  await expect(themeButton).toHaveAccessibleName("Theme · Light");
+  await themeButton.click();
+  await expect(page.locator(".displayPrefs.night")).toBeVisible();
+  await expect(page.getByRole("radio", { name: "Dark mode" })).toBeChecked();
+  await themeButton.click();
+  await expect(page.locator(".displayPrefs.clay")).toBeVisible();
+  await themeButton.click();
+  await expect(themeButton).toHaveAccessibleName("Theme · Light");
+  // Dark mode chosen before this update carries over.
+  await page.evaluate(() => {
+    const key = Object.keys(localStorage).find((k) =>
+      k.startsWith("display:"),
+    )!;
+    const { theme: _, ...old } = JSON.parse(localStorage.getItem(key)!);
+    localStorage.setItem(key, JSON.stringify({ ...old, dark: true }));
+  });
+  await page.reload();
+  await expect(page.locator(".displayPrefs.night")).toBeVisible();
+  await expect(page.getByRole("radio", { name: "Dark mode" })).toBeChecked();
+  await page.getByRole("radio", { name: "Light" }).check();
   await page.goto("/#owner/settings/dashboard");
   const chartRows = page.locator(".prefs .prefRow");
   await expect(chartRows).toHaveCount(12);
@@ -871,6 +909,43 @@ test("fresh disposable setup through staff offline sign-in", async ({
   await question.getByRole("button", { name: "Close day" }).click();
   await expect(panel.locator(".dailyPage")).toContainText("Closed");
   await expect(panel.locator(".deskTotals")).toContainText("₹660");
+  // The once-a-minute connection check must not clear or reload the figures.
+  const steady = await admin.newPage();
+  await steady.clock.install();
+  await steady.goto("/#owner/dashboard");
+  const figure = steady.locator("main .metric").first();
+  await expect(figure).toContainText("₹660");
+  await figure.evaluate((e) => e.setAttribute("data-kept", ""));
+  const kept = steady.locator("main .metric[data-kept]");
+  let loads = 0;
+  steady.on("request", (r) => {
+    if (r.url().endsWith("/api/dashboardAnalytics")) loads++;
+  });
+  let answerHealth!: () => void;
+  const held = new Promise<void>((done) => (answerHealth = done));
+  let checks = 0;
+  await steady.route("**/health", async (route) => {
+    checks++;
+    await held;
+    await route.continue();
+  });
+  await steady.clock.fastForward(61000);
+  await expect.poll(() => checks).toBeGreaterThan(0);
+  await steady.waitForTimeout(300);
+  await expect(kept).toHaveCount(1);
+  const answered = steady.waitForResponse("**/health");
+  answerHealth();
+  await answered;
+  await steady.waitForTimeout(300);
+  await expect(kept).toHaveCount(1);
+  expect(loads).toBe(0);
+  // A real loss of connection says so and still keeps the last figures.
+  await steady.unroute("**/health");
+  await steady.route("**/health", (route) => route.abort());
+  await steady.clock.fastForward(61000);
+  await expect(steady.locator("main .notice").first()).toContainText("Offline");
+  await expect(kept).toHaveCount(1);
+  await steady.close();
   const analytics = await admin.newPage();
   await analytics.goto("/#owner/dashboard");
   await expect(

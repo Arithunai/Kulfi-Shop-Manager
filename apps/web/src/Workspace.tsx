@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { api } from "./access";
+import { ViewSwitch, useTiles } from "./Preferences";
 import "./workspace.css";
 type Row = {
   id: string;
@@ -59,6 +60,8 @@ export function Grid({
   status = -1,
   numeric = [],
   className = "",
+  tile,
+  ownSwitch = true,
 }: {
   name: string;
   headers: string[];
@@ -66,7 +69,10 @@ export function Grid({
   status?: number;
   numeric?: number[];
   className?: string;
+  tile?: number[]; // columns kept in tile view, besides the first
+  ownSwitch?: boolean; // false when the page shows the switch itself
 }) {
+  const tiles = useTiles(name);
   const { t } = useTranslation();
   const [search, find] = useState(""),
     [offset, page] = useState(0),
@@ -90,19 +96,24 @@ export function Grid({
   const searchable =
     !["products", "inventory"].includes(name) && (rows.length > 10 || search);
   return (
-    <div className="kulfiList">
-      {searchable && (
-        <input
-          className="field"
-          type="search"
-          aria-label={t("search")}
-          placeholder={t("search")}
-          value={search}
-          onChange={(e) => {
-            find(e.target.value);
-            page(0);
-          }}
-        />
+    <div className={"kulfiList" + (tiles ? " tiles" : "")}>
+      {(searchable || (ownSwitch && rows.length > 0)) && (
+        <div className="viewBar">
+          {searchable && (
+            <input
+              className="field"
+              type="search"
+              aria-label={t("search")}
+              placeholder={t("search")}
+              value={search}
+              onChange={(e) => {
+                find(e.target.value);
+                page(0);
+              }}
+            />
+          )}
+          {ownSwitch && rows.length > 0 && <ViewSwitch name={name} />}
+        </div>
       )}
       <div className="kulfiScroll">
         <table>
@@ -156,7 +167,10 @@ export function Grid({
                   <td
                     key={i}
                     data-label={headers[i]}
-                    className={numeric.includes(i) ? "amountCell" : ""}
+                    className={
+                      (numeric.includes(i) ? "amountCell" : "") +
+                      (i && tile && !tile.includes(i) ? " tileHide" : "")
+                    }
                   >
                     {i === 0 && r.to ? (
                       <>

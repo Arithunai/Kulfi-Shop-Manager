@@ -9,8 +9,8 @@
   width: 100%;
   min-height: 48px;
   padding: 6px 12px 6px 9px;
-  background: white;
-  border: 1px solid #bdceca;
+  background: var(--card, white);
+  border: 1px solid var(--edge, #bdceca);
   border-radius: 10px;
   color: var(--ink);
   font: inherit;
@@ -44,8 +44,8 @@
   margin: 0;
   padding: 5px;
   list-style: none;
-  background: white;
-  border: 1px solid #bdceca;
+  background: var(--card, white);
+  border: 1px solid var(--edge, #bdceca);
   border-radius: 12px;
   box-shadow: 0 12px 28px rgb(20 46 44 / 0.16);
 }
@@ -61,7 +61,7 @@
   cursor: pointer;
 }
 .productPicker .pickerList li.active {
-  background: #e6f2ef;
+  background: var(--hint, #e6f2ef);
 }
 .productPicker .pickerList li[aria-selected="true"] {
   font-weight: 700;

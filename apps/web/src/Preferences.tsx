@@ -6,7 +6,15 @@ import {
   type ReactNode,
 } from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowUp, ArrowDown } from "lucide-react";
+import {
+  ArrowUp,
+  ArrowDown,
+  LayoutGrid,
+  List,
+  Moon,
+  Palette,
+  Sun,
+} from "lucide-react";
 import { periods } from "../../../packages/shared/reports";
 import { AskHost } from "./Ask";
 import { periodLabels } from "./Period";
@@ -34,13 +42,23 @@ export function chartOrder(saved: string[]) {
 }
 // Custom dates are picked on the dashboard itself, not as a starting choice.
 const startPeriods = periods.filter((p) => p !== "custom");
+// "clay" is the soft clay look from the Kulfi night clay design.
+const themes = ["light", "dark", "clay"] as const;
+type Theme = (typeof themes)[number];
+const themeNames: Record<Theme, string> = {
+  light: "theme_light",
+  dark: "dark",
+  clay: "theme_clay",
+};
 const defaults = {
-  dark: false,
+  theme: "light" as Theme,
   compact: true,
   larger: false,
   period: "month",
   order: charts,
   hidden: [] as string[],
+  // Lists shown as tiles; every other list is a plain list.
+  tiles: [] as string[],
 };
 type Prefs = typeof defaults;
 const Context = createContext({ prefs: defaults, save: (_p: Prefs) => {} });
@@ -56,13 +74,18 @@ export function Personalize({
   const [prefs, set] = useState<Prefs>(() => {
     try {
       const p = JSON.parse(localStorage.getItem(key) || "null");
-      if (p && Array.isArray(p.hidden) && Array.isArray(p.order))
+      if (p && Array.isArray(p.hidden) && Array.isArray(p.order)) {
+        // Dark mode was a tick box before themes had their own page.
+        const { dark, ...rest } = p;
         // A period that is no longer offered must not reset everything else.
         return {
-          ...p,
+          ...rest,
+          tiles: Array.isArray(p.tiles) ? p.tiles : [],
+          theme: themes.includes(p.theme) ? p.theme : dark ? "dark" : "light",
           order: chartOrder(p.order),
           period: startPeriods.includes(p.period) ? p.period : defaults.period,
         };
+      }
     } catch {}
     return defaults;
   });
@@ -75,7 +98,7 @@ export function Personalize({
       <div
         className={[
           "displayPrefs",
-          prefs.dark ? "night" : "",
+          { light: "", dark: "night", clay: "clay" }[prefs.theme],
           prefs.compact ? "" : "roomy",
           prefs.larger ? "larger" : "",
         ].join(" ")}
@@ -99,6 +122,118 @@ export function ChartGroup({ charts }: { charts: Record<string, ReactNode> }) {
         <Fragment key={k}>{charts[k]}</Fragment>
       ))}
     </div>
+  );
+}
+const themeIcons = { light: Sun, dark: Moon, clay: Palette };
+// Top bar: each tap goes to the next theme.
+export function ThemeButton() {
+  const { t } = useTranslation(),
+    { prefs, save } = usePreferences();
+  const Icon = themeIcons[prefs.theme],
+    next = themes[(themes.indexOf(prefs.theme) + 1) % themes.length];
+  const label = t("theme") + " · " + t(themeNames[prefs.theme]);
+  return (
+    <button
+      type="button"
+      className="themeButton"
+      aria-label={label}
+      title={label}
+      onClick={() => {
+        try {
+          save({ ...prefs, theme: next });
+        } catch {}
+      }}
+    >
+      <Icon size={21} />
+    </button>
+  );
+}
+export const useTiles = (name: string) =>
+  usePreferences().prefs.tiles.includes(name);
+// List or tiles, remembered for each list on this device.
+export function ViewSwitch({ name }: { name: string }) {
+  const { t } = useTranslation(),
+    { prefs, save } = usePreferences(),
+    tiles = useTiles(name);
+  return (
+    <div className="viewSwitch" role="group" aria-label={t("view_as")}>
+      {[false, true].map((tile) => (
+        <button
+          type="button"
+          key={String(tile)}
+          aria-pressed={tiles === tile}
+          aria-label={t(tile ? "view_tile" : "view_list")}
+          title={t(tile ? "view_tile" : "view_list")}
+          onClick={() => {
+            const others = prefs.tiles.filter((x) => x !== name);
+            try {
+              save({ ...prefs, tiles: tile ? [...others, name] : others });
+            } catch {}
+          }}
+        >
+          {tile ? <LayoutGrid size={18} /> : <List size={18} />}
+        </button>
+      ))}
+    </div>
+  );
+}
+// A simple list of links that can also be shown as tiles.
+export function ViewList({
+  name,
+  children,
+}: {
+  name: string;
+  children: ReactNode;
+}) {
+  const tiles = useTiles(name);
+  return (
+    <>
+      <div className="viewBar">
+        <ViewSwitch name={name} />
+      </div>
+      <div className={tiles ? "linkTiles" : undefined}>{children}</div>
+    </>
+  );
+}
+// Its own page: tapping a theme changes the app straight away.
+export function ThemeSettings() {
+  const { t } = useTranslation(),
+    { prefs, save } = usePreferences();
+  const [msg, show] = useState("");
+  return (
+    <section className="panel themePage">
+      <h2>{t("theme")}</h2>
+      <p>{t("localPrefs")}</p>
+      <div className="themeChoices" role="radiogroup" aria-label={t("theme")}>
+        {themes.map((k) => (
+          <label key={k} className={"themeChoice pick-" + k}>
+            <span className="themePreview" aria-hidden="true">
+              <i />
+              <i />
+              <i />
+              <b />
+            </span>
+            <span className="themeName">
+              <input
+                type="radio"
+                name="theme"
+                checked={prefs.theme === k}
+                onChange={() => {
+                  try {
+                    save({ ...prefs, theme: k });
+                    show("updated");
+                  } catch {
+                    show("failed");
+                  }
+                }}
+              />{" "}
+              {t(themeNames[k])}
+            </span>
+          </label>
+        ))}
+      </div>
+      {msg && <p role="status">{t(msg)}</p>}
+    </section>
   );
 }
 export function Preferences({
@@ -154,7 +289,8 @@ export function Preferences({
       onSubmit={(e) => {
         e.preventDefault();
         try {
-          save(p);
+          // Theme and list views can change elsewhere while this page is open.
+          save({ ...p, theme: prefs.theme, tiles: prefs.tiles });
           show("updated");
         } catch {
           show("failed");
@@ -165,7 +301,7 @@ export function Preferences({
       <p>{t("localPrefs")}</p>
       {appearance && (
         <div className="displayOptions">
-          {(["compact", "larger", "dark"] as const).map((k) => (
+          {(["compact", "larger"] as const).map((k) => (
             <label key={k}>
               <input
                 type="checkbox"

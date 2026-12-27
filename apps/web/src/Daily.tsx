@@ -21,6 +21,7 @@ import { db, type Operation } from "./offline";
 import { isBill, isVoid, type Bill, type BillLine } from "./kioskOps";
 import type { Incentive } from "./Incentive";
 import { AddRecord } from "./Records";
+import { ViewSwitch, useTiles } from "./Preferences";
 import "./daily.css";
 
 type Item = {
@@ -117,41 +118,47 @@ function Lines({
   owner?: boolean;
 }) {
   const { t, qty, name, price, cost } = useLabels();
+  const tiles = useTiles("issued");
   return (
     <>
-      {items.map((p) => (
-        <div className="issuedRow" key={p.product_id}>
-          <div className="issuedName">
-            <KulfiGlyph item={p} size={34} />
+      <div className="viewBar">
+        <ViewSwitch name="issued" />
+      </div>
+      <div className={tiles ? "issuedTiles" : undefined}>
+        {items.map((p) => (
+          <div className="issuedRow" key={p.product_id}>
+            <div className="issuedName">
+              <KulfiGlyph item={p} size={34} />
+              <div>
+                <strong>
+                  {owner ? (
+                    <a className="refLink" href={linkTo.product(p.product_id)}>
+                      {name(p)}
+                    </a>
+                  ) : (
+                    name(p)
+                  )}
+                </strong>
+                <small>{p.sku}</small>
+              </div>
+            </div>
             <div>
-              <strong>
-                {owner ? (
-                  <a className="refLink" href={linkTo.product(p.product_id)}>
-                    {name(p)}
-                  </a>
-                ) : (
-                  name(p)
-                )}
-              </strong>
-              <small>{p.sku}</small>
+              <small>{t("selling")}</small>
+              <strong>{price(p)}</strong>
+            </div>
+            {owner && p.unit_micro !== undefined && (
+              <div>
+                <small>{t("weighted")}</small>
+                <strong>{cost(p.unit_micro)}</strong>
+              </div>
+            )}
+            <div>
+              <small>{t("issuedQty")}</small>
+              <strong>{qty(p.qty)}</strong>
             </div>
           </div>
-          <div>
-            <small>{t("selling")}</small>
-            <strong>{price(p)}</strong>
-          </div>
-          {owner && p.unit_micro !== undefined && (
-            <div>
-              <small>{t("weighted")}</small>
-              <strong>{cost(p.unit_micro)}</strong>
-            </div>
-          )}
-          <div>
-            <small>{t("issuedQty")}</small>
-            <strong>{qty(p.qty)}</strong>
-          </div>
-        </div>
-      ))}
+        ))}
+      </div>
       <div className="issueTotal">
         {t("issuedQty")}
         <strong>{qty(items.reduce((n, p) => n + p.qty, 0))}</strong>
@@ -611,6 +618,7 @@ export function Daily({ record }: { record: string }) {
           {!!dayRows.length && (
             <Grid
               name="daily"
+              tile={[1, 2, 5]}
               status={2}
               numeric={[3, 4, 5]}
               headers={[

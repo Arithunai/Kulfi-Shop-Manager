@@ -97,10 +97,10 @@ main .kulfiScroll .recordState.good {
   color: var(--teal);
 }
 main .kulfiScroll .recordState.warn {
-  color: #925000;
+  color: var(--caution, #925000);
 }
 main .kulfiScroll .recordState.bad {
-  color: #ad3526;
+  color: var(--bad, #ad3526);
 }
 main .kulfiPages,
 main .wsLinks,

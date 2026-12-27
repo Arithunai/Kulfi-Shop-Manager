@@ -11,10 +11,11 @@ import {
   Columns3,
   Wrench,
   Languages,
+  ALargeSmall,
   Palette,
   Pencil,
 } from "lucide-react";
-import { Preferences } from "./Preferences";
+import { Preferences, ThemeSettings } from "./Preferences";
 import type { Locale } from "../../../packages/shared/index";
 import { api } from "./access";
 import { thumbnail } from "./Catalog";
@@ -64,6 +65,7 @@ export function SettingsHub({
     return <Finance type="expenses" record="categories" />;
   if (record === "profile" || record === "password")
     return <Business key={record} password={record === "password"} />;
+  if (record === "theme") return <ThemeSettings />;
   if (record === "appearance")
     return <Preferences key={record} combined appearance />;
   if (record === "dashboard")
@@ -89,7 +91,13 @@ export function SettingsHub({
       [
         ["profile", "settings/profile", Store, "set_profileHint"],
         ["language", "settings/language", Languages, "set_languageHint"],
-        ["appearance", "settings/appearance", Palette, "set_appearanceHint"],
+        ["theme", "settings/theme", Palette, "set_themeHint"],
+        [
+          "appearance",
+          "settings/appearance",
+          ALargeSmall,
+          "set_appearanceHint",
+        ],
       ],
     ],
     [

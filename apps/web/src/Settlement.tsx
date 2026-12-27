@@ -18,6 +18,7 @@ import { revenue } from "../../../packages/shared/sales";
 import { api } from "./access";
 import { db, type Operation } from "./offline";
 import { RecordLink } from "./Records";
+import { ViewList } from "./Preferences";
 import { isReport } from "./Returns";
 import type { Session, useAssigned } from "./Daily";
 import "./settlement.css";
@@ -149,29 +150,33 @@ export function StaffCollection({
   if (!record)
     return (
       <div className="panel list">
-        {sessions
-          .filter((x) =>
-            [
-              "allocated",
-              "confirmed",
-              "submitted",
-              "pending",
-              "reopened",
-              "closed",
-            ].includes(x.status),
-          )
-          .map((x) => (
-            <RecordLink
-              key={x.id}
-              role="staff"
-              to={(submitPage ? "submit/" : "collection/") + x.id}
-            >
-              <strong>
-                {x.name} · {x.business_date}
-              </strong>
-              <small>{t("day_" + x.status)}</small>
-            </RecordLink>
-          ))}
+        {!!sessions.length && (
+          <ViewList name={submitPage ? "submit" : "collection"}>
+            {sessions
+              .filter((x) =>
+                [
+                  "allocated",
+                  "confirmed",
+                  "submitted",
+                  "pending",
+                  "reopened",
+                  "closed",
+                ].includes(x.status),
+              )
+              .map((x) => (
+                <RecordLink
+                  key={x.id}
+                  role="staff"
+                  to={(submitPage ? "submit/" : "collection/") + x.id}
+                >
+                  <strong>
+                    {x.name} · {x.business_date}
+                  </strong>
+                  <small>{t("day_" + x.status)}</small>
+                </RecordLink>
+              ))}
+          </ViewList>
+        )}
         {!sessions.length && <p>{t("none")}</p>}
       </div>
     );

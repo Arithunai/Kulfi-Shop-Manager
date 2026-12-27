@@ -245,6 +245,7 @@ export function ShopLoss({ record }: { record: string }) {
             {!!data.rows.length && (
               <Grid
                 name="losses"
+                tile={[2, 3, 4]}
                 numeric={[4]}
                 headers={[
                   t("productName"),

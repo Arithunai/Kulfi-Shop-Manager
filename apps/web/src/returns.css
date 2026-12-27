@@ -3,8 +3,8 @@
   margin-top: 22px;
 }
 .dailyPage .provisional {
-  color: #774810;
-  background: #fff3d9;
+  color: var(--caution, #774810);
+  background: var(--cautionSoft, #fff3d9);
   padding: 12px 14px;
   border-radius: 12px;
   margin: 10px 0;
@@ -30,7 +30,7 @@
 }
 .dailyPage .returnEntry [role="alert"] {
   display: block;
-  color: #982a20;
+  color: var(--bad, #982a20);
 }
 .dailyPage .panel > .returnSummary + .bar {
   margin-top: 18px;

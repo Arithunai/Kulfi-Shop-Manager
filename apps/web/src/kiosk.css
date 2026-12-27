@@ -33,7 +33,7 @@
   padding: 8px 12px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: white;
+  background: var(--card, white);
   font-weight: 700;
   color: var(--teal);
 }
@@ -44,7 +44,7 @@
   padding: 12px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: white;
+  background: var(--card, white);
 }
 .kioskCode label {
   display: grid;
@@ -74,7 +74,7 @@
   text-align: left;
   border: 2px solid var(--line);
   border-radius: 16px;
-  background: white;
+  background: var(--card, white);
   touch-action: manipulation;
   transition: transform 80ms ease;
 }
@@ -105,8 +105,8 @@
   display: grid;
   place-items: center;
   border-radius: 14px;
-  background: var(--teal);
-  color: white;
+  background: var(--fill, var(--teal));
+  color: var(--onFill, white);
   font-style: normal;
   font-weight: 800;
 }
@@ -117,7 +117,7 @@
   gap: 10px;
   padding: 14px;
   border-radius: 16px;
-  background: white;
+  background: var(--card, white);
   border: 1px solid var(--line);
   box-shadow: 0 -6px 24px rgb(0 0 0 / 0.08);
 }
@@ -150,7 +150,7 @@
   place-items: center;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: white;
+  background: var(--card, white);
 }
 .kioskTotal {
   display: flex;
@@ -174,8 +174,8 @@
   gap: 8px;
   border: 0;
   border-radius: 14px;
-  background: var(--teal);
-  color: white;
+  background: var(--fill, var(--teal));
+  color: var(--onFill, white);
   font-size: 18px;
   font-weight: 800;
 }
@@ -190,8 +190,8 @@
   width: 56px;
   border: 1px solid var(--line);
   border-radius: 14px;
-  background: white;
-  color: #b54136;
+  background: var(--card, white);
+  color: var(--bad, #b54136);
 }
 .kioskMessage {
   margin: 0;
@@ -241,14 +241,14 @@
 .incentiveProgress i {
   height: 8px;
   border-radius: 4px;
-  background: white;
+  background: var(--card, white);
   overflow: hidden;
 }
 .incentiveProgress b {
   display: block;
   height: 100%;
   border-radius: 4px;
-  background: var(--teal);
+  background: var(--fill, var(--teal));
 }
 .incentiveBox {
   display: grid;
@@ -331,7 +331,7 @@
   gap: 4px;
   border: 1px solid var(--line);
   border-radius: 10px;
-  background: white;
+  background: var(--card, white);
   color: var(--teal);
   font-weight: 800;
 }
@@ -477,7 +477,7 @@
   place-items: center;
   border: 0;
   border-radius: 50%;
-  background: white;
+  background: var(--card, white);
   color: var(--teal);
 }
 .kioskStats,

@@ -181,6 +181,7 @@ function SupplierPage({ record, edit }: { record: string; edit: boolean }) {
         ) : (
           <Grid
             name="suppliers"
+            tile={[1, 4]}
             numeric={[4]}
             headers={[
               t("supplierName"),

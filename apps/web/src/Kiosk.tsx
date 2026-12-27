@@ -37,6 +37,7 @@ import {
   type BillLine,
 } from "./kioskOps";
 import { IncentiveProgress } from "./Incentive";
+import { usePreferences } from "./Preferences";
 import "./kiosk.css";
 
 type Assigned = ReturnType<typeof useAssigned>;
@@ -249,6 +250,7 @@ export function Kiosk({
   const { t, i18n } = useTranslation();
   const lng = i18n.language;
   const money = (paise: number) => inr(lng, paise / 100);
+  const { prefs } = usePreferences();
   const staff = user.role === "staff";
   const errorKey = (e: unknown): string =>
     e instanceof Error && i18n.exists(e.message) ? String(e.message) : "failed";
@@ -351,14 +353,17 @@ export function Kiosk({
   // Stick first, then pot, then plate; one category at a time if chosen.
   const allItems = [...(day?.items ?? [])].sort(byTypeAndCode);
   const items = only ? allItems.filter((p) => p.category === only) : allItems;
+  // The clay design keeps two wide columns for up to eight flavours.
+  const two = prefs.theme === "clay" ? 8 : 6;
+  const cols = items.length <= two ? 2 : items.length <= 12 ? 3 : 4;
   return (
     <div
-      data-cols={items.length <= 6 ? 2 : items.length <= 12 ? 3 : 4}
+      data-cols={cols}
       ref={fitRef}
       className={"kiosk" + (locked ? " kioskLocked" : "")}
       style={
         {
-          "--cols": items.length <= 6 ? 2 : items.length <= 12 ? 3 : 4,
+          "--cols": cols,
         } as React.CSSProperties
       }
     >
@@ -368,6 +373,7 @@ export function Kiosk({
             <span>{t("kiosk_pickDay")}</span>
             <select
               className="field"
+              aria-label={t("kiosk_pickDay")}
               value={day?.id}
               onChange={(e) => {
                 choose(e.target.value);
@@ -497,6 +503,7 @@ export function Kiosk({
                     <button
                       key={p.product_id}
                       className="kioskItem"
+                      data-shape={p.shape}
                       disabled={remaining <= 0}
                       onClick={() => add(p.product_id, 1)}
                     >

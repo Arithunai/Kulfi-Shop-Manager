@@ -2,7 +2,7 @@ import { DeveloperSetup, DeveloperTools } from "./Developer";
 import { PageActions, ActionSlots } from "./PageActions";
 import { reportTypes } from "../../../packages/shared/reports";
 import { Loader } from "./Loader";
-import { Personalize } from "./Preferences";
+import { Personalize, ThemeButton, ThemeSettings } from "./Preferences";
 import { SettingsHub } from "./Settings";
 import { Reports } from "./Reports";
 import { Dashboard } from "./DashboardAnalytics";
@@ -36,6 +36,7 @@ import {
   Settings,
   CloudCheck,
   Languages,
+  Palette,
   ArrowLeft,
   ChevronRight,
   RefreshCw,
@@ -54,6 +55,8 @@ import { date, health } from "../../../packages/shared";
 import { Button, Panel, Status } from "../../../packages/ui";
 import { db } from "./offline";
 import "./style.css";
+import "./theme.css";
+import "./views.css";
 import { Gate, Manage } from "./identity";
 import { Suppliers } from "./Suppliers";
 import { api, type Account } from "./access";
@@ -87,6 +90,7 @@ const worker = [
   "submit",
   "sync",
   "language",
+  "theme",
 ];
 const icons: Record<string, typeof Package> = {
   dashboard: LayoutDashboard,
@@ -106,6 +110,7 @@ const icons: Record<string, typeof Package> = {
   submit: Send,
   sync: CloudCheck,
   language: Languages,
+  theme: Palette,
   more: Ellipsis,
   kiosk: Calculator,
   developer: Wrench,
@@ -248,6 +253,7 @@ function ownerPath(value: string) {
   const device = value.match(/^staff\/[^/]+\/([^/]+)$/);
   if (device) return "settings/devices/" + device[1];
   if (value === "language") return "settings/language";
+  if (value === "theme") return "settings/theme";
   if (value.startsWith("purchases/suppliers"))
     return value.slice("purchases/".length);
   if (value === "expenses/categories") return "settings/expense-categories";
@@ -309,8 +315,9 @@ function App({
     window.scrollTo(0, 0);
     heading.current?.focus({ preventScroll: true });
   }, [hash]);
-  async function probe() {
-    setServer("checking");
+  // The timed check is quiet: the last known state stays until it answers.
+  async function probe(quiet = false) {
+    if (!quiet) setServer("checking");
     try {
       if (location.protocol === "file:") throw Error();
       const r = await fetch("/health", {
@@ -326,14 +333,15 @@ function App({
   }
   useEffect(() => {
     const change = () => setHash(location.hash),
+      online = () => void probe(true),
       offline = () => setServer("offline");
     const timer = setInterval(() => {
       setNow(new Date());
-      void probe();
+      void probe(true);
     }, 60000);
     window.addEventListener("hashchange", change);
     window.addEventListener("offline", offline);
-    window.addEventListener("online", probe);
+    window.addEventListener("online", online);
     void probe();
     db.outbox
       .where("scope")
@@ -348,7 +356,7 @@ function App({
       clearInterval(timer);
       window.removeEventListener("hashchange", change);
       window.removeEventListener("offline", offline);
-      window.removeEventListener("online", probe);
+      window.removeEventListener("online", online);
     };
   }, []);
   const [logo, setLogo] = useState("");
@@ -546,6 +554,7 @@ function App({
                 <Menu size={22} />
               </a>
             )}
+            <ThemeButton />
             <a
               className="languageLink"
               href={link(staff ? "language" : "settings/language")}
@@ -626,7 +635,7 @@ function App({
                     }
                   />
                 ) : (
-                  <Dashboard online={server === "online" && !offline} />
+                  <Dashboard online={server !== "offline" && !offline} />
                 )}
                 {staff && (
                   <div className="gridbox">
@@ -693,6 +702,8 @@ function App({
                   <Catalog record={record} />
                 ) : page === "sync" ? (
                   sync
+                ) : page === "theme" ? (
+                  <ThemeSettings />
                 ) : page === "language" ? (
                   picker
                 ) : !staff && page === "settings" ? (

@@ -354,6 +354,7 @@ export function Restock({
                 {!!data.rows.length && (
                   <Grid
                     name="restock"
+                    tile={[2, 4]}
                     numeric={[2, 3, 4]}
                     headers={[
                       t("productName"),

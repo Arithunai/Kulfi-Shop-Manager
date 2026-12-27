@@ -6,6 +6,7 @@ import { Grid, pages } from "./Workspace";
 import { PageActions } from "./PageActions";
 import { Loader } from "./Loader";
 import { RecordLink, Facts } from "./Records";
+import { ViewList } from "./Preferences";
 import {
   setup as setupSchema,
   messages,
@@ -878,6 +879,7 @@ export function Manage({
             <Grid
               className="person"
               name="staff"
+              tile={[1, 2, 4]}
               headers={[
                 t("name"),
                 t("mobile"),
@@ -995,53 +997,55 @@ export function Manage({
       {settings && record !== "default" && (
         <Panel title={t("devices")}>
           {team && !devices.length && <p>{t("noDevices")}</p>}
-          {devices.map((d) =>
-            !deviceId ? (
-              <RecordLink key={d.id} to={"settings/devices/" + d.id}>
-                <strong>
-                  <Smartphone size={17} /> {d.name} · {d.id.slice(-6)}
-                </strong>
-                <small>
-                  {team?.people.find((x) => x.id === d.user_id)?.name ||
-                    t("owner")}{" "}
-                  ·{" "}
-                  {t(
-                    d.revoked_at
-                      ? "revoked"
-                      : d.id === user.device
-                        ? "thisDevice"
-                        : "active",
+          <DeviceList single={!!deviceId || !devices.length}>
+            {devices.map((d) =>
+              !deviceId ? (
+                <RecordLink key={d.id} to={"settings/devices/" + d.id}>
+                  <strong>
+                    <Smartphone size={17} /> {d.name} · {d.id.slice(-6)}
+                  </strong>
+                  <small>
+                    {team?.people.find((x) => x.id === d.user_id)?.name ||
+                      t("owner")}{" "}
+                    ·{" "}
+                    {t(
+                      d.revoked_at
+                        ? "revoked"
+                        : d.id === user.device
+                          ? "thisDevice"
+                          : "active",
+                    )}
+                  </small>
+                </RecordLink>
+              ) : (
+                <div className="person" key={d.id}>
+                  <strong>
+                    <Smartphone size={17} /> {d.name} · {d.id.slice(-6)}
+                  </strong>
+                  <p>
+                    {new Date(d.last_seen).toLocaleString(i18n.language, {
+                      timeZone: "Asia/Kolkata",
+                    })}
+                  </p>
+                  {d.revoked_at ? (
+                    <p>{t("revoked")}</p>
+                  ) : d.id === user.device ? (
+                    <p>{t("thisDevice")}</p>
+                  ) : (
+                    <button
+                      onClick={async () => {
+                        if (await ask(t("revokeHint"), t("revoke")))
+                          void save("revoke", { id: d.id });
+                      }}
+                      disabled={busy}
+                    >
+                      {t("revoke")}
+                    </button>
                   )}
-                </small>
-              </RecordLink>
-            ) : (
-              <div className="person" key={d.id}>
-                <strong>
-                  <Smartphone size={17} /> {d.name} · {d.id.slice(-6)}
-                </strong>
-                <p>
-                  {new Date(d.last_seen).toLocaleString(i18n.language, {
-                    timeZone: "Asia/Kolkata",
-                  })}
-                </p>
-                {d.revoked_at ? (
-                  <p>{t("revoked")}</p>
-                ) : d.id === user.device ? (
-                  <p>{t("thisDevice")}</p>
-                ) : (
-                  <button
-                    onClick={async () => {
-                      if (await ask(t("revokeHint"), t("revoke")))
-                        void save("revoke", { id: d.id });
-                    }}
-                    disabled={busy}
-                  >
-                    {t("revoke")}
-                  </button>
-                )}
-              </div>
-            ),
-          )}
+                </div>
+              ),
+            )}
+          </DeviceList>
         </Panel>
       )}
       {success && (
@@ -1114,6 +1118,7 @@ function StaffRecords({ id }: { id: string }) {
         <Grid
           key={tab}
           name={"staff-" + tab}
+          tile={tab === "daily" ? [1, 3, 4] : [1, 2]}
           headers={(tab === "daily"
             ? ["fin_date", "fin_status", "issuedQty", "rep_sold", "rep_revenue"]
             : ["fin_date", "fin_kind", "fin_amount", "fin_status"]
@@ -1143,5 +1148,20 @@ function StaffRecords({ id }: { id: string }) {
         />
       )}
     </section>
+  );
+}
+
+// One opened device is shown as it is; the full list can also be tiles.
+function DeviceList({
+  single,
+  children,
+}: {
+  single: boolean;
+  children: ReactNode;
+}) {
+  return single ? (
+    <>{children}</>
+  ) : (
+    <ViewList name="devices">{children}</ViewList>
   );
 }

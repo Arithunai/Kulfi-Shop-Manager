@@ -9,6 +9,7 @@ import { Button, Input } from "../../../packages/ui";
 import { provisional, revenue, saleLine } from "../../../packages/shared/sales";
 import { api } from "./access";
 import { RecordLink } from "./Records";
+import { ViewList } from "./Preferences";
 import type { Session, useAssigned } from "./Daily";
 import type { Operation } from "./offline";
 import "./returns.css";
@@ -277,27 +278,31 @@ export function Returns({ state, record }: { state: State; record: string }) {
           )}
           <div className="panel">
             {!sessions.length && <p>{t("none")}</p>}
-            {sessions.map((s) => {
-              const { pending, can } = ops(s);
-              return (
-                <RecordLink role="staff" to={"returns/" + s.id} key={s.id}>
-                  <strong>
-                    {date(s)} · {s.name}
-                  </strong>
-                  <small>
-                    {t(
-                      pending
-                        ? status(pending)
-                        : ready(s)
-                          ? "provisionalSales"
-                          : can
-                            ? "addReturn"
-                            : "receiptFirst",
-                    )}
-                  </small>
-                </RecordLink>
-              );
-            })}
+            {!!sessions.length && (
+              <ViewList name="returns">
+                {sessions.map((s) => {
+                  const { pending, can } = ops(s);
+                  return (
+                    <RecordLink role="staff" to={"returns/" + s.id} key={s.id}>
+                      <strong>
+                        {date(s)} · {s.name}
+                      </strong>
+                      <small>
+                        {t(
+                          pending
+                            ? status(pending)
+                            : ready(s)
+                              ? "provisionalSales"
+                              : can
+                                ? "addReturn"
+                                : "receiptFirst",
+                        )}
+                      </small>
+                    </RecordLink>
+                  );
+                })}
+              </ViewList>
+            )}
           </div>
         </>
       ) : !chosen ? (

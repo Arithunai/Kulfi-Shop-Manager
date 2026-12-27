@@ -1,0 +1,214 @@
+/* The list / tiles switch and the tiles themselves. */
+main .stocksearch + .viewBar {
+  margin-top: 12px;
+}
+.viewBar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+main .kulfiList .viewBar > input.field {
+  flex: 1;
+  min-width: 0;
+  max-width: 320px;
+  margin: 0 auto 0 0;
+}
+main .viewSwitch {
+  flex: none;
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--card, white);
+}
+main .viewBar .viewSwitch button {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 44px;
+  min-width: 44px;
+  min-height: 40px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--grey);
+}
+main .viewBar .viewSwitch button[aria-pressed="true"] {
+  background: var(--fill, var(--teal)) !important;
+  color: var(--onFill, var(--card, white)) !important;
+}
+.night main .viewSwitch {
+  background: #152927;
+}
+.night .workspace > header .mobileMore[aria-current] {
+  background: var(--mint);
+}
+.night main .kulfiScroll .recordState:is(.warn, .bad) {
+  color: #ffb79f;
+}
+.night main .viewBar .viewSwitch button[aria-pressed="true"] {
+  color: var(--page) !important;
+}
+.workspace > header .themeButton {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: transparent !important;
+  color: var(--teal) !important;
+}
+@media (max-width: 600px) {
+  .workspace > header .themeButton {
+    width: 36px;
+  }
+}
+
+/* One tile per record: picture and name, then two or three figures. */
+main .kulfiList.tiles .kulfiScroll {
+  overflow: visible;
+}
+main .kulfiList.tiles table {
+  display: block;
+}
+main .kulfiList.tiles thead {
+  display: none;
+}
+main .kulfiList.tiles tbody,
+main .linkTiles,
+main .issuedTiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(190px, 46%), 1fr));
+  gap: 10px;
+}
+main .kulfiList.tiles .kulfiScroll table tr.wsRow {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--tile, var(--card, white));
+}
+main .kulfiList.tiles .kulfiScroll tr.wsRow td {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 8px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  font-weight: 650;
+}
+main .kulfiList.tiles .kulfiScroll tr.wsRow td.tileHide {
+  display: none;
+}
+main .kulfiList.tiles .kulfiScroll td:not(:first-child)::before {
+  content: attr(data-label);
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--grey);
+}
+main .kulfiList.tiles .kulfiScroll td:first-child {
+  display: block;
+  margin-bottom: auto;
+}
+main .kulfiList.tiles .kulfiScroll td:first-child > a.recordLink {
+  width: auto;
+  min-height: 32px;
+  white-space: normal;
+  font-size: 15px;
+  line-height: 1.25;
+}
+main .kulfiList.tiles .glyphLabel {
+  flex-direction: column;
+  align-items: flex-start;
+}
+main .kulfiList.tiles .kulfiGlyph {
+  width: 52px;
+  height: 52px;
+}
+main .linkTiles a.recordLink {
+  align-items: flex-start;
+  margin: 0;
+  padding: 14px 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--tile, var(--card, white));
+}
+main .linkTiles a.recordLink > div {
+  overflow-wrap: anywhere;
+}
+main .issuedTiles .issuedRow {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--tile, var(--card, white));
+}
+main .issuedTiles .issuedRow > div:not(.issuedName) {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+main .issuedTiles .issuedName {
+  display: grid;
+  gap: 6px;
+  margin-bottom: auto;
+}
+main .issuedTiles .kulfiGlyph {
+  width: 52px;
+  height: 52px;
+}
+.night {
+  --tile: #1b3431;
+}
+@media screen {
+  .clay main :is(.wsRow, .recordLink, .issuedRow) {
+    --tile: var(--pastel-1);
+  }
+  .clay main :is(.wsRow, .recordLink, .issuedRow):nth-child(4n + 2) {
+    --tile: var(--pastel-2);
+  }
+  .clay main :is(.wsRow, .recordLink, .issuedRow):nth-child(4n + 3) {
+    --tile: var(--pastel-3);
+  }
+  .clay main :is(.wsRow, .recordLink, .issuedRow):nth-child(4n) {
+    --tile: var(--pastel-4);
+  }
+  .clay
+    main
+    :is(
+      .kulfiList.tiles .kulfiScroll table tr.wsRow,
+      .linkTiles a.recordLink,
+      .issuedTiles .issuedRow
+    ) {
+    border-color: transparent;
+    border-radius: 22px;
+    background: var(--tile);
+    box-shadow: var(--clayShadow);
+  }
+  .clay main .viewSwitch {
+    border-color: transparent;
+    background: var(--well);
+  }
+}

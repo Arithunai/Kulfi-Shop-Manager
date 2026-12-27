@@ -32,19 +32,19 @@
   left: calc(-50% + 16px);
   right: calc(50% + 16px);
   height: 3px;
-  background: #cfdcd8;
+  background: var(--edge, #cfdcd8);
 }
 .dayDesk .daySteps li.done + li::before {
-  background: var(--teal);
+  background: var(--fill, var(--teal));
 }
 .dayDesk .daySteps b {
   display: grid;
   place-items: center;
   width: 32px;
   height: 32px;
-  border: 2px solid #cfdcd8;
+  border: 2px solid var(--edge, #cfdcd8);
   border-radius: 50%;
-  background: white;
+  background: var(--card, white);
   font-size: 14px;
 }
 .dayDesk .daySteps li.done {
@@ -52,8 +52,8 @@
 }
 .dayDesk .daySteps li.done b {
   border-color: var(--teal);
-  background: var(--teal);
-  color: white;
+  background: var(--fill, var(--teal));
+  color: var(--onFill, white);
 }
 .dayDesk .daySteps li.now {
   color: var(--ink);
@@ -61,7 +61,7 @@
 .dayDesk .daySteps li.now b {
   border-color: var(--teal);
   color: var(--teal);
-  box-shadow: 0 0 0 4px #dff1eb;
+  box-shadow: 0 0 0 4px var(--hint, #dff1eb);
 }
 .dayDesk .deskGrid {
   display: grid;
@@ -82,7 +82,7 @@
   position: sticky;
   top: 0;
   z-index: 1;
-  background: #f1f7f5;
+  background: var(--soft, #f1f7f5);
   padding: 8px 6px;
   font-size: 12px;
   font-weight: 700;
@@ -129,7 +129,7 @@
   font-weight: 650;
 }
 .dayDesk tr.bad > * {
-  background: #fdf1ef;
+  background: var(--badSoft, #fdf1ef);
 }
 .dayDesk .lostCell {
   display: inline-flex;
@@ -143,12 +143,12 @@
   height: 30px;
   border: 1px solid var(--line);
   border-radius: 8px;
-  background: white;
+  background: var(--card, white);
   color: var(--teal);
 }
 .dayDesk tr.lossLine td {
   text-align: left;
-  background: #fbfaf5;
+  background: var(--soft, #fbfaf5);
 }
 .dayDesk tr.lossLine td > * {
   display: inline-flex;
@@ -184,7 +184,7 @@
   padding: 14px;
   border: 1px solid var(--line);
   border-radius: 14px;
-  background: white;
+  background: var(--card, white);
   box-shadow: 0 6px 18px rgb(20 46 44 / 0.06);
 }
 .dayDesk .deskTotals {
@@ -196,11 +196,11 @@
 .dayDesk .deskTotals div {
   padding: 8px 10px;
   border-radius: 10px;
-  background: #f1f7f5;
+  background: var(--soft, #f1f7f5);
 }
 .dayDesk .deskTotals .big {
   grid-column: 1 / -1;
-  background: #e2f5ee;
+  background: var(--hint, #e2f5ee);
 }
 .dayDesk .deskTotals dt {
   font-size: 12px;
@@ -215,7 +215,7 @@
 }
 .dayDesk .deskTotals .big dd {
   font-size: 22px;
-  color: #074e45;
+  color: var(--strong, #074e45);
 }
 .dayDesk .deskCash {
   display: grid;
@@ -235,12 +235,12 @@
   min-height: 38px;
   margin-top: 3px;
   padding: 5px 8px;
-  border: 1px solid #bdceca;
+  border: 1px solid var(--edge, #bdceca);
   border-radius: 8px;
   font-size: 15px;
 }
 .dayDesk .deskCash .field[readonly] {
-  background: #f1f7f5;
+  background: var(--soft, #f1f7f5);
 }
 .dayDesk .deskVariance {
   margin: 0;
@@ -252,12 +252,12 @@
   display: block;
 }
 .dayDesk .deskVariance.ok {
-  background: #e2f5ee;
-  color: #074e45;
+  background: var(--hint, #e2f5ee);
+  color: var(--strong, #074e45);
 }
 .dayDesk .deskVariance.warn {
-  background: #fff3dc;
-  color: #7a4a00;
+  background: var(--cautionSoft, #fff3dc);
+  color: var(--caution, #7a4a00);
 }
 .dayDesk .deskActions {
   display: grid;
@@ -265,7 +265,7 @@
   gap: 8px;
 }
 .dayDesk .deskActions .secondary {
-  background: white;
+  background: var(--card, white);
   color: var(--teal);
   border: 1px solid var(--teal);
 }
@@ -301,7 +301,7 @@
     padding: 8px;
     margin: 0 -8px;
     border-radius: 12px;
-    background: white;
+    background: var(--card, white);
     box-shadow: 0 -4px 16px rgb(20 46 44 / 0.12);
   }
   .dayDesk td .field {
@@ -499,7 +499,7 @@
   padding: 6px 14px;
   border: 1px solid var(--line);
   border-radius: 999px;
-  background: white;
+  background: var(--card, white);
   color: var(--ink);
   font: inherit;
   font-size: 13px;
@@ -507,8 +507,8 @@
 }
 .catChips button[aria-pressed="true"] {
   border-color: var(--teal);
-  background: var(--teal);
-  color: white;
+  background: var(--fill, var(--teal));
+  color: var(--onFill, white);
 }
 .catChips button {
   display: inline-flex;
@@ -572,7 +572,7 @@
     z-index: 3;
     padding: 8px;
     border-radius: 12px;
-    background: white;
+    background: var(--card, white);
     box-shadow: 0 -4px 16px rgb(20 46 44 / 0.12);
   }
 }
@@ -625,15 +625,15 @@ main .catalog .dayDesk table {
   padding: 6px 14px;
   border: 1px solid var(--teal);
   border-radius: 999px;
-  background: white;
+  background: var(--card, white);
   color: var(--teal);
   font: inherit;
   font-size: 13px;
   font-weight: 700;
 }
 .dayDesk .editStock.on {
-  background: var(--teal);
-  color: white;
+  background: var(--fill, var(--teal));
+  color: var(--onFill, white);
 }
 /* Usable and Lost hidden (shop setting): four number columns share the room. */
 .dayDesk table.simple {

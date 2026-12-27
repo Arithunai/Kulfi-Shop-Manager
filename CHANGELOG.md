@@ -351,3 +351,15 @@ The app moved to https://app.kulfishop.workers.dev. The Worker was renamed from 
 ## 26 December 2026 • Android app
 
 Added an Android app (`apps/mobile`, Capacitor) that opens the live site and keeps working offline. Backup files go to the phone's share screen, reports open the Android print screen, and Back leaves the app open behind instead of doing nothing. Closing the share screen without saving no longer counts as a backup. `npm run android` builds the signed APK. Tested as owner and staff on an Android 16 emulator against a disposable shop.
+
+## 27 December 2026 • Dashboard stays still
+
+The connection check that runs once a minute no longer clears and reloads the dashboard. If the internet drops, the last figures stay on screen with the Offline notice, and they load again when it returns.
+
+## 27 December 2026 • Themes
+
+Settings has a separate Theme page with Light, Dark mode and the new Clay look (from the Kulfi night clay design). A tap applies it to the whole app, and it is saved for that account on that device. Staff find it under More. Dark mode moved here from Appearance; anyone already using it keeps it.
+
+## 27 December 2026 • Theme button, list and tile views
+
+A button in the top bar switches between Light, Dark mode and Clay. Lists have a switch for list or tile view: products, categories, daily operations, inventory, purchases, suppliers, staff, salary, expenses, restock, shop wastage, reports, devices, and the staff stock, returns, collection and submit pages. Each list remembers its own choice on that device. Tiles show the main figures; open one for the rest.

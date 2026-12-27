@@ -20,6 +20,7 @@ import { api } from "./access";
 import { reportLink } from "./links";
 import { periodLabels } from "./Period";
 import { RecordLink } from "./Records";
+import { ViewList } from "./Preferences";
 import "./reports.css";
 
 type Row = Record<
@@ -389,11 +390,13 @@ export function Reports({ record, user }: { record: string; user?: Account }) {
         <section className="panel">
           <h2>{f.t("reports")}</h2>
           <div className="list">
-            {reportTypes.map((r) => (
-              <RecordLink key={r} to={"reports/" + r}>
-                <strong>{title(r)}</strong>
-              </RecordLink>
-            ))}
+            <ViewList name="reports">
+              {reportTypes.map((r) => (
+                <RecordLink key={r} to={"reports/" + r}>
+                  <strong>{title(r)}</strong>
+                </RecordLink>
+              ))}
+            </ViewList>
           </div>
         </section>
       </div>

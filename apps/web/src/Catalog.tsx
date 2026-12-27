@@ -467,6 +467,7 @@ export function Catalog({ record }: { record: string }) {
             {!!data.items.length && (
               <Grid
                 name="products"
+                tile={[2, 4, 7]}
                 className="record"
                 numeric={[3, 4, 5, 6]}
                 headers={[
@@ -516,6 +517,7 @@ export function Catalog({ record }: { record: string }) {
             {!!categories.length && (
               <Grid
                 name="categories"
+                tile={[]}
                 className="record"
                 headers={[t("categoryName"), t("wsVersion")]}
                 rows={categories.map((c) => ({

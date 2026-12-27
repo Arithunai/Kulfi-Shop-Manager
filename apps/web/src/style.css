@@ -40,7 +40,7 @@ aside {
   position: fixed;
   inset: 0 auto 0 0;
   width: var(--side);
-  background: white;
+  background: var(--card, white);
   border-right: 1px solid var(--line);
   display: flex;
   flex-direction: column;
@@ -129,7 +129,7 @@ dl div {
 }
 header {
   padding: 6px 4%;
-  background: white;
+  background: var(--card, white);
   border-bottom: 1px solid var(--line);
   font-size: 14px;
   flex-wrap: wrap;
@@ -140,7 +140,7 @@ header .brand,
 }
 .roles {
   gap: 3px;
-  background: #f3f6f5;
+  background: var(--soft, #f3f6f5);
   border-radius: 12px;
   padding: 3px;
 }
@@ -151,7 +151,7 @@ header .brand,
   color: var(--grey);
 }
 .roles a[aria-current] {
-  background: white;
+  background: var(--card, white);
   box-shadow: 0 1px 5px #19393019;
 }
 .preview,
@@ -168,7 +168,7 @@ dt {
   border-radius: 12px;
   padding: 0 11px;
   gap: 6px;
-  background: white;
+  background: var(--card, white);
   width: fit-content;
 }
 .field {
@@ -190,11 +190,11 @@ dt {
   background: currentColor;
 }
 .good {
-  color: #137352;
+  color: var(--good, #137352);
 }
 .warn,
 .notice {
-  color: #944503;
+  color: var(--caution, #944503);
 }
 main {
   width: 92%;
@@ -224,14 +224,14 @@ h2 {
   font-size: 19px;
 }
 .hero {
-  background: #dff5ed;
+  background: var(--hint, #dff5ed);
   position: relative;
   overflow: hidden;
   border-radius: var(--radius);
   display: flex;
   align-items: center;
   min-height: 250px;
-  color: #0b493f;
+  color: var(--strong, #0b493f);
 }
 .hero div {
   width: 57%;
@@ -250,7 +250,7 @@ h2 {
   margin: 8px 0 5px;
 }
 .hero p {
-  color: #375e55;
+  color: var(--strong, #375e55);
 }
 .hero img {
   position: absolute;
@@ -260,8 +260,8 @@ h2 {
   max-height: 100%;
 }
 .action {
-  background: var(--teal);
-  color: white;
+  background: var(--fill, var(--teal));
+  color: var(--onFill, white);
   border-radius: 11px;
   padding: 12px 18px;
   width: fit-content;
@@ -278,7 +278,7 @@ h2 {
   margin-top: 24px;
 }
 .panel {
-  background: white;
+  background: var(--card, white);
   border: 1px solid var(--line);
   border-radius: var(--radius);
   padding: 23px 25px;
@@ -293,16 +293,16 @@ h2 {
 }
 .list a + a,
 dl div + div {
-  border-top: 1px solid #edf1ef;
+  border-top: 1px solid var(--line2, #edf1ef);
 }
 .list a span {
-  background: #e5f6ef;
-  color: #08776b;
+  background: var(--hint, #e5f6ef);
+  color: var(--strong, #08776b);
   border-radius: 10px;
   padding: 9px;
 }
 .list a:nth-child(2) span {
-  background: #fff2d9;
+  background: var(--cautionSoft, #fff2d9);
   color: #9b5714;
 }
 .list a:nth-child(3) span {
@@ -332,9 +332,9 @@ dd {
 }
 .panel button {
   width: 100%;
-  background: white;
+  background: var(--card, white);
   color: var(--teal);
-  border: 1px solid #bddbd3;
+  border: 1px solid var(--edge, #bddbd3);
   justify-content: center;
 }
 .blank {
@@ -349,7 +349,7 @@ dd {
   margin-bottom: 16px;
 }
 [role="alert"] {
-  color: #ad2525;
+  color: var(--bad, #ad2525);
 }
 @media (max-width: 1050px) {
   :root {
@@ -395,7 +395,7 @@ dd {
     position: fixed;
     bottom: 0;
     width: 100%;
-    background: white;
+    background: var(--card, white);
     z-index: 2;
     border-top: 1px solid var(--line);
     padding: 6px 3px calc(6px + env(safe-area-inset-bottom));
@@ -565,7 +565,7 @@ input.field {
   padding: 0;
 }
 .accessCard {
-  background: white;
+  background: var(--card, white);
   max-width: 950px;
   width: 100%;
   margin: clamp(14px, 6vh, 70px) auto 0;
@@ -580,7 +580,7 @@ input.field {
 .art {
   display: flex;
   align-items: flex-end;
-  background: #dff5ed;
+  background: var(--hint, #dff5ed);
   position: relative;
   overflow: hidden;
 }
@@ -618,7 +618,7 @@ input.field {
 }
 .switch {
   margin: 20px 0;
-  background: #edf4f2;
+  background: var(--soft, #edf4f2);
   padding: 4px;
   border-radius: 13px;
   gap: 3px;
@@ -634,7 +634,7 @@ input.field {
   color: var(--grey);
 }
 .switch button[aria-pressed="true"] {
-  background: white;
+  background: var(--card, white);
   box-shadow: 0 1px 5px #1834221a;
   border-radius: 10px;
   color: var(--teal);
@@ -652,8 +652,8 @@ input.field {
   display: block;
   width: 100%;
   min-width: 0;
-  background: white;
-  border: 1px solid #bdceca;
+  background: var(--card, white);
+  border: 1px solid var(--edge, #bdceca);
   border-radius: 10px;
   font-size: 16px;
   min-height: 48px;
@@ -679,8 +679,8 @@ input.field {
 }
 .access .action,
 .manage button.action {
-  background: var(--teal);
-  color: white;
+  background: var(--fill, var(--teal));
+  color: var(--onFill, white);
   width: 100%;
   justify-content: center;
   min-height: 48px;
@@ -730,16 +730,16 @@ button:disabled {
 }
 .choices button,
 .person > button {
-  background: #e3f5ee;
+  background: var(--hint, #e3f5ee);
   padding: 9px 13px;
   border-radius: 10px;
 }
 .manage [role="alert"],
 .access [role="alert"] {
-  background: #fff1ed;
+  background: var(--badSoft, #fff1ed);
   border-radius: 10px;
   padding: 12px;
-  color: #922e1c;
+  color: var(--bad, #922e1c);
   font-weight: 600;
 }
 @media (max-width: 720px) {
@@ -808,13 +808,13 @@ button:disabled {
 }
 .entry input[aria-invalid="true"] {
   border-color: #b42318;
-  background: #fffaf9;
+  background: var(--badSoft, #fffaf9);
 }
 .authField small[role="alert"] {
   display: block;
   padding: 0;
   margin: 6px 0 0;
-  color: #a1261c;
+  color: var(--bad, #a1261c);
   background: transparent;
   font-size: 14px;
   line-height: 1.5;
@@ -857,7 +857,7 @@ main a.recordLink > svg {
 }
 main a.recordLink:hover,
 main a.recordLink:focus-visible {
-  background: #eff9f6;
+  background: var(--hint, #eff9f6);
 }
 main .recordLink small {
   display: block;
@@ -1184,7 +1184,7 @@ main .detailsHead button.action {
   padding: 12px;
   border: 1px solid var(--line);
   border-radius: 12px;
-  background: white;
+  background: var(--card, white);
   box-shadow: 0 6px 20px #142e2c20;
 }
 
@@ -1323,7 +1323,7 @@ main .detailsHead button.action {
 .pageActions
   :is(button:not(.action), select, input:not(.searchSettings input)) {
   border: 1px solid var(--line);
-  background: white;
+  background: var(--card, white);
   color: var(--ink);
 }
 .pageActions button:not(.action) {
@@ -1517,7 +1517,7 @@ main .detailsHead button.action {
   box-sizing: border-box;
   border: 5px solid var(--page);
   border-radius: 50%;
-  background: var(--teal);
+  background: var(--fill, var(--teal));
   box-shadow: inset 0 -3px 6px rgb(0 0 0 / 0.12);
   transition: left 0.4s cubic-bezier(0.3, 1.25, 0.5, 1);
 }
@@ -1688,7 +1688,7 @@ a.refLink:hover {
     color: var(--teal);
   }
   .workspace > header .mobileMore[aria-current] {
-    background: #e2f5ee;
+    background: var(--hint, #e2f5ee);
   }
 }
 /* Date filter above a list: choice, custom dates, then the total. */
@@ -1710,9 +1710,9 @@ a.refLink:hover {
   width: 100%;
   min-height: 42px;
   margin-top: 4px;
-  border: 1px solid #bdceca;
+  border: 1px solid var(--edge, #bdceca);
   border-radius: 10px;
-  background-color: white;
+  background-color: var(--card, white);
 }
 .workspace .periodBar select.field {
   padding: 8px 32px 8px 12px;
@@ -1743,7 +1743,7 @@ a.refLink:hover {
   width: min(420px, calc(100vw - 32px));
   max-width: none;
   border: 1px solid var(--line);
-  background: white;
+  background: var(--card, white);
   color: var(--ink);
 }
 .night .askBox {
@@ -1771,7 +1771,7 @@ a.refLink:hover {
   min-height: 48px;
 }
 .askButtons .secondary {
-  background: white;
+  background: var(--card, white);
   color: var(--teal);
   border: 1px solid var(--teal);
 }

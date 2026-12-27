@@ -60,7 +60,7 @@
   min-height: 40px;
   border: 1px solid var(--line);
   border-radius: 9px;
-  background: white;
+  background: var(--card, white);
   color: var(--ink);
   padding: 6px 9px;
 }
@@ -124,16 +124,16 @@
   text-align: right;
 }
 .negative {
-  color: #a12632;
+  color: var(--bad, #a12632);
 }
 .positive {
-  color: #137352;
+  color: var(--good, #137352);
 }
 .dashMore {
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 8px 14px;
-  background: white;
+  background: var(--card, white);
 }
 .dashMore .dashGrid {
   margin: 8px 0;
